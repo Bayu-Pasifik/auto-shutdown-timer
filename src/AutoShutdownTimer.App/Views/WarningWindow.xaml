@@ -17,7 +17,7 @@
             <TextBlock x:Name="Info" Style="{StaticResource Note}" TextAlignment="Center" Margin="0,0,0,16"/>
             <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                <Button Grid.Column="0" Content="Tunda 15 menit" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" Click="OnPostpone"/>
+                <Button Grid.Column="0" x:Name="PostponeButton" Content="Tunda 15 menit" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" Click="OnPostpone"/>
                 <Button Grid.Column="1" x:Name="CancelButton" Content="Batal" Style="{StaticResource PrimaryButton}" Margin="6,0,0,0"
                         IsDefault="True" Click="OnCancel"/>
             </Grid>

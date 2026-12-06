@@ -59,5 +59,6 @@ public sealed class AppSettings
     public IdleSettings Idle { get; set; } = new();
     public AutoSaveSettings AutoSave { get; set; } = new();
     public HotkeySettings Hotkeys { get; set; } = new();
+    public string? LastReportPath { get; set; }
     public ActiveTimerRecord? ActiveTimer { get; set; }
 }

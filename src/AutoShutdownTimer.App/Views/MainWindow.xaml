@@ -162,6 +162,40 @@
                                Text="Idle dihitung dari input keyboard dan mouse terakhir. Peringatan dibatalkan otomatis bila Anda kembali aktif."/>
                 </StackPanel>
             </TabItem>
+            <!-- SIMPAN -->
+            <TabItem Header="Simpan" AutomationProperties.Name="Tab Simpan">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="20,18,20,20" DataContext="{Binding Config}">
+                    <DockPanel Margin="0,0,0,14">
+                        <CheckBox Style="{StaticResource Switch}" DockPanel.Dock="Right" IsChecked="{Binding SaveEnabled}" AutomationProperties.Name="Simpan pekerjaan sebelum mati"/>
+                        <TextBlock Text="Simpan pekerjaan sebelum mati" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <TextBlock Text="Folder untuk file baru" Style="{StaticResource Label}"/>
+                    <DockPanel Margin="0,0,0,14">
+                        <Button Content="Pilih…" Style="{StaticResource SecondaryButton}" DockPanel.Dock="Right" Padding="12,7" Margin="8,0,0,0" Command="{Binding PickFolderCommand}"/>
+                        <TextBox Text="{Binding SaveFolder, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="Folder AutoSave"/>
+                    </DockPanel>
+                    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="Aplikasi yang disimpan" Style="{StaticResource Label}" Margin="0,0,0,8"/>
+                            <DockPanel Margin="0,0,0,10"><CheckBox Style="{StaticResource Switch}" DockPanel.Dock="Right" IsChecked="{Binding SaveOffice}" AutomationProperties.Name="Word Excel PowerPoint"/><TextBlock Text="Word / Excel / PowerPoint" VerticalAlignment="Center"/></DockPanel>
+                            <DockPanel Margin="0,0,0,10"><CheckBox Style="{StaticResource Switch}" DockPanel.Dock="Right" IsChecked="{Binding SaveNotepad}" AutomationProperties.Name="Notepad dan Notepad++"/><TextBlock Text="Notepad / Notepad++" VerticalAlignment="Center"/></DockPanel>
+                            <DockPanel><CheckBox Style="{StaticResource Switch}" DockPanel.Dock="Right" IsChecked="{Binding SaveVsCode}" AutomationProperties.Name="VS Code"/><TextBlock Text="VS Code" VerticalAlignment="Center"/></DockPanel>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="Jika ada yang gagal disimpan" Style="{StaticResource Label}"/>
+                    <ComboBox ItemsSource="{Binding FailureOptions}" SelectedItem="{Binding Failure}" AutomationProperties.Name="Kebijakan gagal simpan"/>
+                    <TextBlock Style="{StaticResource Note}" Margin="0,14,0,0"
+                               Text="File yang sudah punya nama disimpan di tempatnya. File baru masuk ke folder tanggal_jam\Aplikasi di dalam folder di atas. Ini upaya terbaik, bukan jaminan."/>
+                    <Grid Margin="0,16,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Content="Simpan sekarang" Style="{StaticResource SecondaryButton}" Margin="0,0,5,0" Command="{Binding SaveNowCommand}" IsEnabled="{Binding SaveEnabled}"/>
+                        <Button Grid.Column="1" Content="Buka folder" Style="{StaticResource SecondaryButton}" Margin="5,0,0,0" Command="{Binding OpenFolderCommand}"/>
+                    </Grid>
+                    <TextBlock Text="{Binding SaveStatus}" Style="{StaticResource Note}" Margin="0,12,0,0" AutomationProperties.Name="Status simpan"/>
+                </StackPanel>
+                </ScrollViewer>
+            </TabItem>
         </TabControl>
 
         <!-- PENGATURAN -->

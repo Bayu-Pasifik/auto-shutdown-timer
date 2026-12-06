@@ -108,7 +108,7 @@ Implementasi per aplikasi:
 | Aplikasi | Metode |
 |----------|--------|
 | Word/Excel/PowerPoint | COM Automation (`Documents`, `Saved`, `Save`, `SaveAs2`) |
-| Notepad, Notepad++, VS Code | UI Automation: deteksi `*`/Untitled, Ctrl+S, isi dialog Save As |
+| Notepad, Notepad++, VS Code | Win32: deteksi `*`/`●` di judul, Ctrl+S, ketik path di dialog Save As (kontrol dialog Win11 tidak terbaca sebagai Edit/Button di UI Automation) |
 | Lainnya (opsional) | Heuristik judul jendela + Ctrl+S, dengan peringatan "upaya terbaik" |
 
 Batasan: aplikasi yang tidak punya dokumen lokal (browser, game) tidak disimpan. Auto-save adalah upaya terbaik, bukan jaminan; hasil selalu dilaporkan.

@@ -17,6 +17,7 @@ public sealed class TrayService : IDisposable
     private readonly TaskbarIcon _icon;
     private readonly Dictionary<string, Icon> _icons = [];
     private readonly MenuItem _cancelItem = new() { Header = "Batalkan timer" };
+    private readonly MenuItem _reportItem = new() { Header = "Laporan simpan terakhir" };
     private readonly List<MenuItem> _startItems = [];
     private string _lastTip = "";
     private TimerState _lastState = (TimerState)(-1);
@@ -37,10 +38,12 @@ public sealed class TrayService : IDisposable
         }
         menu.Items.Add(new Separator());
         _cancelItem.Click += (_, _) => _c.Cancel();
+        _reportItem.Click += (_, _) => OpenReport();
         menu.Items.Add(_cancelItem);
         var open = new MenuItem { Header = "Buka" };
         open.Click += (_, _) => showMain();
         menu.Items.Add(open);
+        menu.Items.Add(_reportItem);
         menu.Items.Add(new Separator());
         var exit = new MenuItem { Header = "Keluar" };
         exit.Click += (_, _) => quit();
@@ -56,8 +59,16 @@ public sealed class TrayService : IDisposable
     public void Balloon(string title, string text) =>
         _icon.ShowBalloonTip(title, text, BalloonIcon.Info);
 
+    private void OpenReport()
+    {
+        var path = _c.Settings.LastReportPath;
+        if (path is not null && System.IO.File.Exists(path))
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true });
+    }
+
     private void RefreshMenu()
     {
+        _reportItem.IsEnabled = _c.Settings.LastReportPath is { } rp && System.IO.File.Exists(rp);
         var idle = _c.Timer.State == TimerState.Idle;
         foreach (var i in _startItems) i.IsEnabled = idle;
         _cancelItem.IsEnabled = !idle && _c.Timer.State != TimerState.Executing;

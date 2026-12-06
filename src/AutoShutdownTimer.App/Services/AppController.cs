@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows.Threading;
+using AutoShutdownTimer.Core.AutoSave;
 using AutoShutdownTimer.Core.Power;
 using AutoShutdownTimer.Core.Settings;
 using AutoShutdownTimer.Core.Timing;
@@ -28,6 +29,10 @@ public sealed class AppController : IDisposable
         Schedule = new ScheduleService(Clock);
         Idle = new IdleMonitor(new Win32IdleProvider());
         Autostart = new AutostartService();
+        AutoSave = new AutoSaveCoordinator(
+            [new OfficeSaver(OfficeKind.Word), new OfficeSaver(OfficeKind.Excel), new OfficeSaver(OfficeKind.PowerPoint), .. EditorWindowSaver.Defaults()],
+            Clock);
+        BeforeExecute = AutoSaveBeforeActionAsync;
 
         Timer.Elapsed += (_, action) => _ = OnElapsedAsync(action);
         Schedule.Due += (_, action) => Trigger(TriggerSource.Schedule, action);
@@ -46,6 +51,11 @@ public sealed class AppController : IDisposable
     public ScheduleService Schedule { get; }
     public IdleMonitor Idle { get; }
     public AutostartService Autostart { get; }
+    public AutoSaveCoordinator AutoSave { get; }
+    public SaveReport? LastReport { get; private set; }
+
+    /// <summary>Status singkat proses simpan otomatis (untuk jendela peringatan).</summary>
+    public event EventHandler<string>? SaveStatus;
 
     /// <summary>Sumber peringatan yang sedang berjalan (untuk membatalkan peringatan idle saat ada aktivitas).</summary>
     public TriggerSource WarningSource { get; private set; } = TriggerSource.Manual;
@@ -110,6 +120,32 @@ public sealed class AppController : IDisposable
     {
         WarningSource = TriggerSource.Manual;
         Timer.Postpone(extra);
+    }
+
+    /// <summary>Jalankan simpan otomatis sekarang (juga dipakai tombol "Simpan sekarang").</summary>
+    public async Task<SaveReport> RunAutoSaveAsync()
+    {
+        var progress = new Progress<string>(s => SaveStatus?.Invoke(this, s));
+        var report = await AutoSave.RunAsync(Settings.AutoSave, progress: progress);
+        LastReport = report;
+        if (report.Folder is not null)
+        {
+            Settings.LastReportPath = System.IO.Path.Combine(report.Folder, "report.txt");
+            SaveSettings();
+        }
+        return report;
+    }
+
+    private async Task<bool> AutoSaveBeforeActionAsync(PowerAction action)
+    {
+        if (!Settings.AutoSave.Enabled || action == PowerAction.MonitorOff) return true;
+        var report = await RunAutoSaveAsync();
+        if (!AutoSavePolicy.ShouldProceed(report, Settings.AutoSave.OnFailure))
+        {
+            Notice?.Invoke(this, $"Tidak dimatikan: {report.FailedCount} dokumen gagal disimpan. Lihat laporan di tray.");
+            return false;
+        }
+        return true;
     }
 
     private void Trigger(TriggerSource source, PowerAction action)

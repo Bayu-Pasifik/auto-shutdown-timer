@@ -42,18 +42,18 @@ Legenda: `[ ]` belum · `[~]` sedang · `[x]` selesai. Estimasi: S (≤2 jam), M
 
 ## Fase 3b — Simpan Pekerjaan Otomatis (F14–F19)
 
-- [ ] T3b.1 `AutoSaveCoordinator`: dijalankan setelah peringatan habis, sebelum aksi akhir; batas total 60 dtk; menghasilkan `SaveReport`. (M)
-- [ ] T3b.2 Interface `IAppSaver` per aplikasi: `Detect()`, `HasUnsaved()`, `Save(targetFolder)`. (S)
-- [ ] T3b.3 `FolderService`: buat `D:\AutoSave\<yyyy-MM-dd_HHmm>\<App>\`; fallback ke `%USERPROFILE%\Documents\AutoSave` bila D: tidak ada; nama file unik. (S)
-- [ ] T3b.4 `OfficeSaver` (Word/Excel/PowerPoint) via COM: file bernama = `Save()`, file baru = `SaveAs` ke folder AutoSave. (L)
-- [ ] T3b.5 `UiAutomationSaver` generik untuk Notepad/Notepad++/VS Code: deteksi `*`/Untitled di judul, fokus jendela, Ctrl+S, tangani dialog Save As, isi path. (L)
-- [ ] T3b.6 Pastikan hot-exit VS Code dan session snapshot Notepad++ aktif; laporkan bila tidak. (S)
-- [ ] T3b.7 Penanganan dialog tak terduga dengan timeout per aplikasi (10 dtk); tidak pernah menekan "Replace/Timpa". (M)
-- [ ] T3b.8 Kebijakan gagal (F18): batalkan shutdown + toast, atau lanjut. (S)
-- [ ] T3b.9 Laporan hasil (F17): tampilkan di jendela peringatan ("Menyimpan 3/4…") dan simpan `report.json` + `report.txt` di folder AutoSave; buka dari tray. (M)
-- [ ] T3b.10 UI tab "Simpan": toggle, folder tujuan, daftar aplikasi, kebijakan gagal, tombol "Buka folder AutoSave". (M)
-- [ ] T3b.11 Tes: tiap saver dengan dokumen bernama, dokumen baru, dokumen kosong, dialog tak terduga, aplikasi tidak responsif. Uji di VM. (L)
-- [ ] T3b.12 Tombol "Simpan sekarang" manual untuk uji tanpa shutdown. (S)
+- [x] T3b.1 `AutoSaveCoordinator`: dijalankan setelah peringatan habis, sebelum aksi akhir; batas total 60 dtk; menghasilkan `SaveReport`. (M)
+- [x] T3b.2 Interface `IAppSaver` per aplikasi: `Detect()`, `HasUnsaved()`, `Save(targetFolder)`. (S)
+- [x] T3b.3 `FolderService`: buat `D:\AutoSave\<yyyy-MM-dd_HHmm>\<App>\`; fallback ke `%USERPROFILE%\Documents\AutoSave` bila D: tidak ada; nama file unik. (S)
+- [x] T3b.4 `OfficeSaver` (Word/Excel/PowerPoint) via COM: file bernama = `Save()`, file baru = `SaveAs` ke folder AutoSave. (L)
+- [x] T3b.5 `EditorWindowSaver` untuk Notepad/Notepad++/VS Code: deteksi `*`/`●` di judul, fokus jendela, Ctrl+S, tangani dialog Save As dengan mengetik path (WM_SETTEXT diabaikan dialog Win11). (L) — diuji nyata hanya di Notepad; Notepad++ tidak terpasang dan VS Code belum diuji.
+- [x] T3b.6 Pastikan hot-exit VS Code dan session snapshot Notepad++ aktif; laporkan bila tidak. (S)
+- [x] T3b.7 Penanganan dialog tak terduga dengan timeout per aplikasi (10 dtk); tidak pernah menekan "Replace/Timpa". (M)
+- [x] T3b.8 Kebijakan gagal (F18): batalkan shutdown + toast, atau lanjut. (S)
+- [x] T3b.9 Laporan hasil (F17): tampilkan di jendela peringatan ("Menyimpan 3/4…") dan simpan `report.json` + `report.txt` di folder AutoSave; buka dari tray. (M)
+- [x] T3b.10 UI tab "Simpan": toggle, folder tujuan, daftar aplikasi, kebijakan gagal, tombol "Buka folder AutoSave". (M)
+- [ ] T3b.11 Tes: tiap saver dengan dokumen bernama, dokumen baru, dokumen kosong, dialog tak terduga, aplikasi tidak responsif. Uji di VM. (L) — sebagian: unit test coordinator/folder/policy + uji nyata Word (baru, lama, hanya-baca), Excel, PowerPoint, Notepad (baru, lama), end-to-end timer. Belum: dokumen kosong, dialog tak terduga, app tidak responsif secara nyata.
+- [x] T3b.12 Tombol "Simpan sekarang" manual untuk uji tanpa shutdown. (S)
 
 ## Fase 4 — Fitur Tambahan (v1.1)
 

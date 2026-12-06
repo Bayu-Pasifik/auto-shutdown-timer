@@ -55,6 +55,7 @@ public sealed partial class ConfigViewModel : ObservableObject
         _forceClose = s.ForceCloseApps;
         _warning = WarningOption.All.FirstOrDefault(w => w.Seconds == s.WarningSeconds) ?? WarningOption.All[2];
         _theme = ThemeOption.All.FirstOrDefault(t => t.Key == s.Theme) ?? ThemeOption.All[0];
+        InitAutoSave();
         _loading = false;
         RefreshNext();
     }

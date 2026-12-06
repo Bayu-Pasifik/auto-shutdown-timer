@@ -33,6 +33,7 @@ public partial class App : Application
         _controller.Notice += (_, msg) => Dispatcher.BeginInvoke(() => _tray.Balloon("Auto Shutdown Timer", msg));
         _controller.Timer.StateChanged += (_, _) => OnTimerState();
         _controller.Timer.Ticked += (_, _) => _warning?.Update();
+        _controller.SaveStatus += (_, s) => _warning?.SetStatus(s);
 
         _controller.Start();
         if (_controller.StartupRestore == RestoreOutcome.Stale)
@@ -49,7 +50,17 @@ public partial class App : Application
     {
         if (_controller is null || _main is null) return;
         _main.UpdateStateDot(_controller.Timer.State);
-        if (_controller.Timer.State == TimerState.Warning)
+        if (_controller.Timer.State == TimerState.Executing)
+        {
+            if (_warning is null && _controller.Settings.AutoSave.Enabled)
+            {
+                _warning = new WarningWindow(_controller);
+                _warning.Closed += (_, _) => _warning = null;
+                _warning.Show();
+            }
+            _warning?.ShowSaving();
+        }
+        else if (_controller.Timer.State == TimerState.Warning)
         {
             if (_warning is null)
             {
