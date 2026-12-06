@@ -11,15 +11,15 @@ Legenda: `[ ]` belum · `[~]` sedang · `[x]` selesai. Estimasi: S (≤2 jam), M
 
 ## Fase 1 — Core (tanpa UI)
 
-- [ ] T1.1 `PowerActionService`: Shutdown, Restart, Sleep, Hibernate, MonitorOff via P/Invoke (`ExitWindowsEx`, `SetSuspendState`, `SendMessage SC_MONITORPOWER`). Mengambil privilege `SeShutdownPrivilege`. (M)
-- [ ] T1.2 Abstraksi `IPowerActionService` agar bisa di-mock di test. (S)
-- [ ] T1.3 `CountdownTimer`: berbasis waktu akhir absolut, event `Tick`, `WarningStarted`, `Elapsed`; mendukung start, pause, resume, cancel, postpone. (M)
-- [ ] T1.4 Tangani resume dari sleep (`SystemEvents.PowerModeChanged`) dan perubahan jam sistem (FR1, FR2). (M)
-- [ ] T1.5 `IdleMonitor` dengan `GetLastInputInfo`, polling 5 detik, ambang menit dapat diatur. (M)
-- [ ] T1.6 `ScheduleService`: jadwal harian + hari aktif, hitung kejadian berikutnya, tahan terhadap DST/jam berubah. (M)
-- [ ] T1.7 `SettingsStore`: baca/tulis JSON atomik di `%APPDATA%`, versi skema, default aman bila file rusak. (M)
-- [ ] T1.8 Persistensi timer aktif (waktu akhir + aksi) dan pemulihan saat startup (F8). (S)
-- [ ] T1.9 Unit test: timer (fake clock), jadwal, idle (fake provider), settings (file korup). (M)
+- [x] T1.1 `PowerActionService`: Shutdown, Restart, Sleep, Hibernate, MonitorOff via P/Invoke (`ExitWindowsEx`, `SetSuspendState`, `SendMessage SC_MONITORPOWER`). Mengambil privilege `SeShutdownPrivilege`. (M)
+- [x] T1.2 Abstraksi `IPowerActionService` agar bisa di-mock di test. (S)
+- [x] T1.3 `CountdownTimer`: berbasis waktu akhir absolut, event `Tick`, `WarningStarted`, `Elapsed`; mendukung start, pause, resume, cancel, postpone. (M)
+- [x] T1.4 Tangani resume dari sleep (`SystemEvents.PowerModeChanged`) dan perubahan jam sistem (FR1, FR2). (M)
+- [x] T1.5 `IdleMonitor` dengan `GetLastInputInfo`, polling 5 detik, ambang menit dapat diatur. (M)
+- [x] T1.6 `ScheduleService`: jadwal harian + hari aktif, hitung kejadian berikutnya, tahan terhadap DST/jam berubah. (M)
+- [x] T1.7 `SettingsStore`: baca/tulis JSON atomik di `%APPDATA%`, versi skema, default aman bila file rusak. (M)
+- [x] T1.8 Persistensi timer aktif (waktu akhir + aksi) dan pemulihan saat startup (F8). (S)
+- [x] T1.9 Unit test: timer (fake clock), jadwal, idle (fake provider), settings (file korup). (M)
 
 ## Fase 2 — UI Utama
 
