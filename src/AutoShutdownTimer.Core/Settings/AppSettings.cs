@@ -29,6 +29,8 @@ public sealed class AutoSaveSettings
     public SaveFailurePolicy OnFailure { get; set; } = SaveFailurePolicy.CancelShutdown;
     public int TimeoutPerAppSec { get; set; } = 10;
     public List<string> Apps { get; set; } = ["winword", "excel", "powerpnt", "notepad", "notepad++", "code"];
+    /// <summary>Editor tambahan dari pengguna; yang Enabled ikut disimpan selama simpan otomatis aktif.</summary>
+    public List<AutoShutdownTimer.Core.AutoSave.CustomEditor> CustomEditors { get; set; } = [];
 }
 
 public sealed class HotkeySettings

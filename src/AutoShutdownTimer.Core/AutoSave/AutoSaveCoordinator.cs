@@ -20,7 +20,7 @@ public sealed class AutoSaveCoordinator
     }
 
     public async Task<SaveReport> RunAsync(AutoSaveSettings settings, TimeSpan? totalTimeout = null,
-        IProgress<string>? progress = null, CancellationToken ct = default)
+        IProgress<string>? progress = null, CancellationToken ct = default, IEnumerable<IAppSaver>? extraSavers = null)
     {
         var report = new SaveReport { StartedAt = _clock.UtcNow };
         var folders = new FolderService(settings.Folder, _clock);
@@ -28,6 +28,7 @@ public sealed class AutoSaveCoordinator
         var enabled = _savers
             .Where(s => s.Keys.Any(k => settings.Apps.Contains(k, StringComparer.OrdinalIgnoreCase)))
             .ToList();
+        if (extraSavers is not null) enabled.AddRange(extraSavers); // editor kustom: sudah disaring oleh pemanggil
 
         using var total = CancellationTokenSource.CreateLinkedTokenSource(ct);
         total.CancelAfter(totalTimeout ?? DefaultTotalTimeout);

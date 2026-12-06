@@ -161,7 +161,8 @@ public sealed class AppController : IDisposable
     public async Task<SaveReport> RunAutoSaveAsync()
     {
         var progress = new Progress<string>(s => SaveStatus?.Invoke(this, s));
-        var report = await AutoSave.RunAsync(Settings.AutoSave, progress: progress);
+        var custom = Settings.AutoSave.CustomEditors.Select(EditorWindowSaver.FromCustom).OfType<EditorWindowSaver>().ToList();
+        var report = await AutoSave.RunAsync(Settings.AutoSave, progress: progress, extraSavers: custom);
         LastReport = report;
         if (report.Items.Count > 0) Record(HistoryKind.Saved, T.Get("history.saved", report.Summary));
         if (report.Folder is not null)

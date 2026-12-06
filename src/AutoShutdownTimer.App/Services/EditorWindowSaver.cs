@@ -46,6 +46,16 @@ public sealed class EditorWindowSaver : IAppSaver
                 : new SaveItem("VS Code", "tab lain", SaveOutcome.Unsupported, Message: "files.hotExit = off; hanya tab aktif yang disimpan"))),
     ];
 
+    /// <summary>Saver untuk editor buatan pengguna; null bila entri tidak valid atau dimatikan.</summary>
+    public static EditorWindowSaver? FromCustom(CustomEditor e)
+    {
+        if (!e.Enabled || !e.IsValid) return null;
+        var proc = CustomEditor.NormalizeProcess(e.Process);
+        var name = string.IsNullOrWhiteSpace(e.Name) ? proc : e.Name.Trim();
+        var ext = string.IsNullOrWhiteSpace(e.Extension) ? ".txt" : e.Extension.Trim();
+        return new(new EditorProfile(name, [proc.ToLowerInvariant()], [proc], ext, e.IsDirty, e.BaseName));
+    }
+
     private static string Strip(string title, string suffix)
     {
         var t = title.TrimStart('*', '●', ' ');

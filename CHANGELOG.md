@@ -1,5 +1,9 @@
 # Changelog
 
+## Belum dirilis
+
+- Simpan otomatis: editor kustom. Tambah editor teks lain lewat nama proses dan penanda "belum tersimpan" di judul jendela (tab Simpan).
+
 ## 1.0.0 — 2026-12-06
 
 Rilis pertama.

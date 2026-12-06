@@ -46,6 +46,7 @@ public sealed partial class ConfigViewModel
         SaveVsCode = CodeKeys.Any(k => a.Apps.Contains(k));
         Failure = FailureOption.All.First(f => f.Policy == a.OnFailure);
         _c.SaveStatus += (_, s) => SaveStatus = s;
+        InitCustomEditors();
     }
 
     partial void OnSaveEnabledChanged(bool value) { _c.Settings.AutoSave.Enabled = value; Commit(); }
