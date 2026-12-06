@@ -77,7 +77,7 @@ Legenda: `[ ]` belum · `[~]` sedang · `[x]` selesai. Estimasi: S (≤2 jam), M
 - [x] T6.1 Ikon aplikasi dan aset (ico multi-ukuran). (S)
 - [x] T6.2 Build single-file self-contained + installer (Inno Setup/MSIX). (M)
 - [x] T6.3 Versi 1.0.0, changelog, README dengan tangkapan layar. (S)
-- [ ] T6.4 Rilis di GitHub Releases. (S)
+- [x] T6.4 Rilis di GitHub Releases. (S)
 
 ## Urutan Prioritas
 
