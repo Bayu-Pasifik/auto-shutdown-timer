@@ -67,16 +67,16 @@ Legenda: `[ ]` belum · `[~]` sedang · `[x]` selesai. Estimasi: S (≤2 jam), M
 
 - [x] T5.1 Uji akurasi: 20 kali timer 1 menit, ukur selisih, target ±2 detik. (S)
 - [ ] T5.2 Uji sleep/resume, ganti jam sistem, kunci layar, remote desktop. (M)
-- [ ] T5.3 Uji pembatalan di detik terakhir dan tunda berulang. (S)
+- [x] T5.3 Uji pembatalan di detik terakhir dan tunda berulang. (S)
 - [x] T5.4 Profil memori/CPU saat idle di tray (target < 60 MB, ~0% CPU). (S)
 - [ ] T5.5 Uji di Windows 10 dan 11, DPI 100/150/200%. (M)
 - [x] T5.6 Pastikan tidak ada koneksi jaringan keluar. (S)
 
 ## Fase 6 — Rilis
 
-- [ ] T6.1 Ikon aplikasi dan aset (ico multi-ukuran). (S)
-- [ ] T6.2 Build single-file self-contained + installer (Inno Setup/MSIX). (M)
-- [ ] T6.3 Versi 1.0.0, changelog, README dengan tangkapan layar. (S)
+- [x] T6.1 Ikon aplikasi dan aset (ico multi-ukuran). (S)
+- [x] T6.2 Build single-file self-contained + installer (Inno Setup/MSIX). (M)
+- [x] T6.3 Versi 1.0.0, changelog, README dengan tangkapan layar. (S)
 - [ ] T6.4 Rilis di GitHub Releases. (S)
 
 ## Urutan Prioritas

@@ -139,6 +139,7 @@ internal static partial class Strings
         ["hotkey.err.needmod"] = "Must include Ctrl, Alt, or Win.",
 
         // Warning
+        ["warn.title"] = "Warning — Auto Shutdown Timer",
         ["warn.remaining"] = "Warning time remaining",
         ["warn.postpone"] = "Postpone 15 min",
         ["warn.info.save"] = "Unsaved work will be saved automatically first.",

@@ -139,6 +139,7 @@ internal static partial class Strings
         ["hotkey.err.needmod"] = "Harus memakai Ctrl, Alt, atau Win.",
 
         // Peringatan
+        ["warn.title"] = "Peringatan — Auto Shutdown Timer",
         ["warn.remaining"] = "Sisa waktu peringatan",
         ["warn.postpone"] = "Tunda 15 menit",
         ["warn.info.save"] = "Pekerjaan yang belum tersimpan akan disimpan otomatis lebih dulu.",

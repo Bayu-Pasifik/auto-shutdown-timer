@@ -8,6 +8,7 @@
     <RootNamespace>AutoShutdownTimer.App</RootNamespace>
     <Product>Auto Shutdown Timer</Product>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets/app.ico</ApplicationIcon>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 
