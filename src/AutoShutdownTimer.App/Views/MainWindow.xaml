@@ -1,0 +1,193 @@
+<Window x:Class="AutoShutdownTimer.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="Auto Shutdown Timer" Width="400" Height="600" ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen" WindowStyle="None"
+        Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}"
+        FontFamily="Segoe UI Variable, Segoe UI" UseLayoutRounding="True">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="40" ResizeBorderThickness="0" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+    <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Title bar -->
+        <Grid Background="{DynamicResource SurfaceBrush}">
+            <StackPanel Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center">
+                <Ellipse Width="8" Height="8" Margin="0,0,8,0" x:Name="StateDot" Fill="{DynamicResource Text2Brush}"/>
+                <TextBlock Text="Auto Shutdown Timer" FontSize="12" Foreground="{DynamicResource Text2Brush}"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,6,0" VerticalAlignment="Center">
+                <Button Content="&#xE713;" FontFamily="Segoe MDL2 Assets" Style="{StaticResource IconButton}" shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                        Command="{Binding ToggleSettingsCommand}" ToolTip="Pengaturan" AutomationProperties.Name="Pengaturan"/>
+                <Button Content="&#xE921;" FontFamily="Segoe MDL2 Assets" Style="{StaticResource IconButton}" shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                        Click="OnMinimize" ToolTip="Minimalkan" AutomationProperties.Name="Minimalkan"/>
+                <Button Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" Style="{StaticResource IconButton}" shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                        Click="OnCloseToTray" ToolTip="Tutup ke tray" AutomationProperties.Name="Tutup ke tray"/>
+            </StackPanel>
+        </Grid>
+
+        <TabControl Grid.Row="1" x:Name="Tabs">
+            <!-- TIMER -->
+            <TabItem Header="Timer" AutomationProperties.Name="Tab Timer">
+                <Grid Margin="20,16,20,20">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,4,0,6">
+                        <TextBlock Text="{Binding DisplayTime}" FontSize="58" FontWeight="Light" HorizontalAlignment="Center"
+                                   AutomationProperties.Name="Sisa waktu">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsWarning}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource WarnBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock Text="{Binding SubText}" HorizontalAlignment="Center" Foreground="{DynamicResource Text2Brush}" FontSize="13"/>
+                    </StackPanel>
+
+                    <ProgressBar Grid.Row="1" Style="{StaticResource ThinProgress}" Minimum="0" Maximum="100" Value="{Binding Progress}"
+                                 Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,18"/>
+
+                    <ItemsControl Grid.Row="2" ItemsSource="{Binding Presets}" IsEnabled="{Binding IsIdleState}" Margin="0,0,0,14">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Content="{Binding Label}" Style="{StaticResource ChipButton}" Margin="3,0"
+                                        Command="{Binding DataContext.SelectPresetCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        CommandParameter="{Binding Minutes}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <StackPanel Grid.Row="3" Margin="0,0,0,4">
+                        <StackPanel Orientation="Horizontal" IsEnabled="{Binding IsIdleState}">
+                            <TextBlock Text="Kustom" Style="{StaticResource Label}" VerticalAlignment="Center" Margin="0,0,12,0" Width="48"/>
+                            <TextBox Width="54" TextAlignment="Center" Text="{Binding Hours, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"
+                                     AutomationProperties.Name="Jam" MaxLength="2"/>
+                            <TextBlock Text="jam" Style="{StaticResource Label}" VerticalAlignment="Center" Margin="8,0,16,0"/>
+                            <TextBox Width="54" TextAlignment="Center" Text="{Binding Minutes, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"
+                                     AutomationProperties.Name="Menit" MaxLength="2"/>
+                            <TextBlock Text="mnt" Style="{StaticResource Label}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding ValidationMessage}" Foreground="{DynamicResource BadBrush}" FontSize="12" Margin="60,6,0,0" MinHeight="16"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="4" Margin="0,8,0,0">
+                        <TextBlock Text="Aksi akhir" Style="{StaticResource Label}"/>
+                        <ComboBox ItemsSource="{Binding Actions}" SelectedItem="{Binding SelectedAction}" IsEnabled="{Binding IsIdleState}"
+                                  AutomationProperties.Name="Aksi akhir"/>
+                    </StackPanel>
+
+                    <Grid Grid.Row="6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Content="Mulai" Style="{StaticResource PrimaryButton}" Command="{Binding StartCommand}" Margin="0,0,10,0"/>
+                        <Button Grid.Column="1" Content="{Binding PauseText}" Style="{StaticResource SecondaryButton}" Command="{Binding PauseResumeCommand}" MinWidth="84" Margin="0,0,10,0"/>
+                        <Button Grid.Column="2" Content="Batal" Style="{StaticResource DangerButton}" Command="{Binding CancelCommand}" MinWidth="84"/>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <!-- JADWAL -->
+            <TabItem Header="Jadwal" AutomationProperties.Name="Tab Jadwal">
+                <StackPanel Margin="20,18,20,20" DataContext="{Binding Config}">
+                    <DockPanel Margin="0,0,0,16">
+                        <CheckBox Style="{StaticResource Switch}" DockPanel.Dock="Right" IsChecked="{Binding ScheduleEnabled}" AutomationProperties.Name="Jadwal harian aktif"/>
+                        <TextBlock Text="Matikan otomatis tiap hari" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <TextBlock Text="Jam (24 jam, HH:mm)" Style="{StaticResource Label}"/>
+                    <TextBox Width="100" HorizontalAlignment="Left" Text="{Binding TimeText, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Jam jadwal">
+                        <TextBox.Style>
+                            <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding TimeInvalid}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource BadBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBox.Style>
+                    </TextBox>
+                    <TextBlock Text="Hari aktif" Style="{StaticResource Label}" Margin="0,16,0,5"/>
+                    <ItemsControl ItemsSource="{Binding Days}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <ToggleButton Content="{Binding Name}" IsChecked="{Binding IsOn}" Style="{StaticResource DayChip}" AutomationProperties.Name="{Binding Name}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="Aksi" Style="{StaticResource Label}" Margin="0,16,0,5"/>
+                    <ComboBox ItemsSource="{Binding Actions}" SelectedItem="{Binding ScheduleAction}" AutomationProperties.Name="Aksi jadwal"/>
+                    <TextBlock Text="{Binding NextText}" Style="{StaticResource Note}" Margin="0,18,0,0"/>
+                </StackPanel>
+            </TabItem>
+
+            <!-- IDLE -->
+            <TabItem Header="Idle" AutomationProperties.Name="Tab Idle">
+                <StackPanel Margin="20,18,20,20" DataContext="{Binding Config}">
+                    <DockPanel Margin="0,0,0,16">
+                        <CheckBox Style="{StaticResource Switch}" DockPanel.Dock="Right" IsChecked="{Binding IdleEnabled}" AutomationProperties.Name="Mode idle aktif"/>
+                        <TextBlock Text="Matikan jika tidak ada aktivitas" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="10" Padding="14">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,8">
+                                <TextBlock Text="{Binding IdleLabel}" FontWeight="SemiBold" DockPanel.Dock="Right"/>
+                                <TextBlock Text="Setelah idle selama" Style="{StaticResource Label}" Margin="0"/>
+                            </DockPanel>
+                            <Slider Minimum="5" Maximum="180" TickFrequency="5" IsSnapToTickEnabled="True" SmallChange="5" LargeChange="15"
+                                    Value="{Binding IdleMinutes}" AutomationProperties.Name="Menit idle"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="Aksi" Style="{StaticResource Label}" Margin="0,16,0,5"/>
+                    <ComboBox ItemsSource="{Binding Actions}" SelectedItem="{Binding IdleAction}" AutomationProperties.Name="Aksi idle"/>
+                    <TextBlock Style="{StaticResource Note}" Margin="0,18,0,0"
+                               Text="Idle dihitung dari input keyboard dan mouse terakhir. Peringatan dibatalkan otomatis bila Anda kembali aktif."/>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+
+        <!-- PENGATURAN -->
+        <Grid Grid.Row="1" Background="{DynamicResource BgBrush}" Visibility="{Binding IsSettingsOpen, Converter={StaticResource BoolToVis}}">
+            <StackPanel Margin="20,18,20,20" DataContext="{Binding Config}">
+                <DockPanel Margin="0,0,0,18">
+                    <Button Content="Tutup" Style="{StaticResource SecondaryButton}" DockPanel.Dock="Right" Padding="14,6"
+                            Click="OnCloseSettings"/>
+                    <TextBlock Text="Pengaturan" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </DockPanel>
+                <DockPanel Margin="0,0,0,14">
+                    <CheckBox Style="{StaticResource Switch}" DockPanel.Dock="Right" IsChecked="{Binding Autostart}" AutomationProperties.Name="Mulai bersama Windows"/>
+                    <TextBlock Text="Mulai bersama Windows" VerticalAlignment="Center"/>
+                </DockPanel>
+                <DockPanel Margin="0,0,0,14">
+                    <CheckBox Style="{StaticResource Switch}" DockPanel.Dock="Right" IsChecked="{Binding ForceClose}" AutomationProperties.Name="Paksa tutup aplikasi"/>
+                    <TextBlock Text="Paksa tutup aplikasi saat shutdown" VerticalAlignment="Center"/>
+                </DockPanel>
+                <TextBlock Text="Durasi peringatan" Style="{StaticResource Label}"/>
+                <ComboBox ItemsSource="{Binding WarningOptions}" SelectedItem="{Binding Warning}" Margin="0,0,0,14" AutomationProperties.Name="Durasi peringatan"/>
+                <TextBlock Text="Tema" Style="{StaticResource Label}"/>
+                <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" AutomationProperties.Name="Tema"/>
+                <TextBlock Style="{StaticResource Note}" Margin="0,18,0,0"
+                           Text="Paksa tutup mencegah aplikasi yang menolak menutup menggagalkan shutdown, tetapi data yang belum tersimpan bisa hilang."/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+    </Border>
+</Window>

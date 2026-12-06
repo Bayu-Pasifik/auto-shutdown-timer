@@ -23,21 +23,21 @@ Legenda: `[ ]` belum · `[~]` sedang · `[x]` selesai. Estimasi: S (≤2 jam), M
 
 ## Fase 2 — UI Utama
 
-- [ ] T2.1 Jendela utama: tampilan hitung mundur besar, tombol Mulai/Jeda/Batal, pilihan preset dan durasi kustom. (M)
-- [ ] T2.2 Pemilih aksi akhir (Shutdown/Restart/Sleep/Hibernate/Layar mati). (S)
-- [ ] T2.3 Tab/section Jadwal harian dengan pemilih jam dan hari. (M)
-- [ ] T2.4 Tab/section Idle dengan slider menit dan toggle. (S)
-- [ ] T2.5 Halaman Pengaturan: autostart, durasi peringatan, force close, tema, bahasa. (M)
-- [ ] T2.6 Validasi input (FR7) dengan pesan error inline. (S)
-- [ ] T2.7 Tema gelap default + terang + ikuti sistem; DPI aware. (M)
+- [x] T2.1 Jendela utama: tampilan hitung mundur besar, tombol Mulai/Jeda/Batal, pilihan preset dan durasi kustom. (M)
+- [x] T2.2 Pemilih aksi akhir (Shutdown/Restart/Sleep/Hibernate/Layar mati). (S)
+- [x] T2.3 Tab/section Jadwal harian dengan pemilih jam dan hari. (M)
+- [x] T2.4 Tab/section Idle dengan slider menit dan toggle. (S)
+- [x] T2.5 Halaman Pengaturan: autostart, durasi peringatan, force close, tema, bahasa. (M)
+- [x] T2.6 Validasi input (FR7) dengan pesan error inline. (S)
+- [x] T2.7 Tema gelap default + terang + ikuti sistem; DPI aware. (M)
 
 ## Fase 3 — Tray dan Peringatan
 
-- [ ] T3.1 Ikon tray, tooltip sisa waktu (update tiap detik saat < 1 jam, tiap menit sebelumnya). (M)
+- [x] T3.1 Ikon tray, tooltip sisa waktu (update tiap detik saat < 1 jam, tiap menit sebelumnya). (M)
 - [ ] T3.2 Menu tray: preset cepat, batalkan, buka, keluar. Minimize-to-tray saat jendela ditutup. (M)
-- [ ] T3.3 Jendela peringatan topmost dengan hitung mundur, tombol Batalkan dan Tunda 15 menit, bunyi pendek (FR4). (M)
-- [ ] T3.4 Single instance dengan Mutex; instance kedua memfokuskan yang pertama (FR3). (S)
-- [ ] T3.5 Autostart via `HKCU\...\Run` atau Startup Task; mulai minimized ke tray (F7). (S)
+- [x] T3.3 Jendela peringatan topmost dengan hitung mundur, tombol Batalkan dan Tunda 15 menit, bunyi pendek (FR4). (M)
+- [x] T3.4 Single instance dengan Mutex; instance kedua memfokuskan yang pertama (FR3). (S)
+- [x] T3.5 Autostart via `HKCU\...\Run` atau Startup Task; mulai minimized ke tray (F7). (S)
 - [ ] T3.6 Tes manual: peringatan muncul di atas game/video fullscreen. (S)
 
 ## Fase 3b — Simpan Pekerjaan Otomatis (F14–F19)

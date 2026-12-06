@@ -1,0 +1,26 @@
+<Window x:Class="AutoShutdownTimer.App.Views.WarningWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Peringatan — Auto Shutdown Timer" Width="360" SizeToContent="Height"
+        WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True"
+        WindowStartupLocation="CenterScreen" ShowActivated="True"
+        Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}"
+        FontFamily="Segoe UI Variable, Segoe UI" UseLayoutRounding="True">
+    <Border BorderBrush="{DynamicResource WarnBrush}" BorderThickness="1.5">
+        <StackPanel Margin="22,20,22,22">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <TextBlock Text="&#xE7BA;" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource WarnBrush}" FontSize="18" Margin="0,2,8,0"/>
+                <TextBlock x:Name="Heading" FontWeight="SemiBold" FontSize="16" Foreground="{DynamicResource WarnBrush}"/>
+            </StackPanel>
+            <TextBlock x:Name="Count" Text="00:00" FontSize="46" FontWeight="Light" HorizontalAlignment="Center"
+                       Foreground="{DynamicResource WarnBrush}" Margin="0,6,0,4" AutomationProperties.Name="Sisa waktu peringatan"/>
+            <TextBlock x:Name="Info" Style="{StaticResource Note}" TextAlignment="Center" Margin="0,0,0,16"/>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Button Grid.Column="0" Content="Tunda 15 menit" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" Click="OnPostpone"/>
+                <Button Grid.Column="1" x:Name="CancelButton" Content="Batal" Style="{StaticResource PrimaryButton}" Margin="6,0,0,0"
+                        IsDefault="True" Click="OnCancel"/>
+            </Grid>
+        </StackPanel>
+    </Border>
+</Window>
