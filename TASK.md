@@ -1,0 +1,90 @@
+# TASK — Auto Shutdown Timer
+
+Legenda: `[ ]` belum · `[~]` sedang · `[x]` selesai. Estimasi: S (≤2 jam), M (≤1 hari), L (>1 hari).
+
+## Fase 0 — Setup
+
+- [x] T0.1 Buat solusi .NET 8 WPF `AutoShutdownTimer`, struktur folder (`Core`, `Services`, `UI`, `Tests`). (S)
+- [x] T0.2 Inisialisasi git, `.gitignore` untuk .NET, README singkat. (S)
+- [x] T0.3 Tambah proyek test xUnit. (S)
+- [x] T0.4 Konfigurasi `Directory.Build.props`: nullable aktif, analyzer, warnings as errors. (S)
+
+## Fase 1 — Core (tanpa UI)
+
+- [ ] T1.1 `PowerActionService`: Shutdown, Restart, Sleep, Hibernate, MonitorOff via P/Invoke (`ExitWindowsEx`, `SetSuspendState`, `SendMessage SC_MONITORPOWER`). Mengambil privilege `SeShutdownPrivilege`. (M)
+- [ ] T1.2 Abstraksi `IPowerActionService` agar bisa di-mock di test. (S)
+- [ ] T1.3 `CountdownTimer`: berbasis waktu akhir absolut, event `Tick`, `WarningStarted`, `Elapsed`; mendukung start, pause, resume, cancel, postpone. (M)
+- [ ] T1.4 Tangani resume dari sleep (`SystemEvents.PowerModeChanged`) dan perubahan jam sistem (FR1, FR2). (M)
+- [ ] T1.5 `IdleMonitor` dengan `GetLastInputInfo`, polling 5 detik, ambang menit dapat diatur. (M)
+- [ ] T1.6 `ScheduleService`: jadwal harian + hari aktif, hitung kejadian berikutnya, tahan terhadap DST/jam berubah. (M)
+- [ ] T1.7 `SettingsStore`: baca/tulis JSON atomik di `%APPDATA%`, versi skema, default aman bila file rusak. (M)
+- [ ] T1.8 Persistensi timer aktif (waktu akhir + aksi) dan pemulihan saat startup (F8). (S)
+- [ ] T1.9 Unit test: timer (fake clock), jadwal, idle (fake provider), settings (file korup). (M)
+
+## Fase 2 — UI Utama
+
+- [ ] T2.1 Jendela utama: tampilan hitung mundur besar, tombol Mulai/Jeda/Batal, pilihan preset dan durasi kustom. (M)
+- [ ] T2.2 Pemilih aksi akhir (Shutdown/Restart/Sleep/Hibernate/Layar mati). (S)
+- [ ] T2.3 Tab/section Jadwal harian dengan pemilih jam dan hari. (M)
+- [ ] T2.4 Tab/section Idle dengan slider menit dan toggle. (S)
+- [ ] T2.5 Halaman Pengaturan: autostart, durasi peringatan, force close, tema, bahasa. (M)
+- [ ] T2.6 Validasi input (FR7) dengan pesan error inline. (S)
+- [ ] T2.7 Tema gelap default + terang + ikuti sistem; DPI aware. (M)
+
+## Fase 3 — Tray dan Peringatan
+
+- [ ] T3.1 Ikon tray, tooltip sisa waktu (update tiap detik saat < 1 jam, tiap menit sebelumnya). (M)
+- [ ] T3.2 Menu tray: preset cepat, batalkan, buka, keluar. Minimize-to-tray saat jendela ditutup. (M)
+- [ ] T3.3 Jendela peringatan topmost dengan hitung mundur, tombol Batalkan dan Tunda 15 menit, bunyi pendek (FR4). (M)
+- [ ] T3.4 Single instance dengan Mutex; instance kedua memfokuskan yang pertama (FR3). (S)
+- [ ] T3.5 Autostart via `HKCU\...\Run` atau Startup Task; mulai minimized ke tray (F7). (S)
+- [ ] T3.6 Tes manual: peringatan muncul di atas game/video fullscreen. (S)
+
+## Fase 3b — Simpan Pekerjaan Otomatis (F14–F19)
+
+- [ ] T3b.1 `AutoSaveCoordinator`: dijalankan setelah peringatan habis, sebelum aksi akhir; batas total 60 dtk; menghasilkan `SaveReport`. (M)
+- [ ] T3b.2 Interface `IAppSaver` per aplikasi: `Detect()`, `HasUnsaved()`, `Save(targetFolder)`. (S)
+- [ ] T3b.3 `FolderService`: buat `D:\AutoSave\<yyyy-MM-dd_HHmm>\<App>\`; fallback ke `%USERPROFILE%\Documents\AutoSave` bila D: tidak ada; nama file unik. (S)
+- [ ] T3b.4 `OfficeSaver` (Word/Excel/PowerPoint) via COM: file bernama = `Save()`, file baru = `SaveAs` ke folder AutoSave. (L)
+- [ ] T3b.5 `UiAutomationSaver` generik untuk Notepad/Notepad++/VS Code: deteksi `*`/Untitled di judul, fokus jendela, Ctrl+S, tangani dialog Save As, isi path. (L)
+- [ ] T3b.6 Pastikan hot-exit VS Code dan session snapshot Notepad++ aktif; laporkan bila tidak. (S)
+- [ ] T3b.7 Penanganan dialog tak terduga dengan timeout per aplikasi (10 dtk); tidak pernah menekan "Replace/Timpa". (M)
+- [ ] T3b.8 Kebijakan gagal (F18): batalkan shutdown + toast, atau lanjut. (S)
+- [ ] T3b.9 Laporan hasil (F17): tampilkan di jendela peringatan ("Menyimpan 3/4…") dan simpan `report.json` + `report.txt` di folder AutoSave; buka dari tray. (M)
+- [ ] T3b.10 UI tab "Simpan": toggle, folder tujuan, daftar aplikasi, kebijakan gagal, tombol "Buka folder AutoSave". (M)
+- [ ] T3b.11 Tes: tiap saver dengan dokumen bernama, dokumen baru, dokumen kosong, dialog tak terduga, aplikasi tidak responsif. Uji di VM. (L)
+- [ ] T3b.12 Tombol "Simpan sekarang" manual untuk uji tanpa shutdown. (S)
+
+## Fase 4 — Fitur Tambahan (v1.1)
+
+- [ ] T4.1 Hotkey global (`RegisterHotKey`), dapat dikonfigurasi, deteksi konflik. (M)
+- [ ] T4.2 Deteksi media diputar (audio session via NAudio/CoreAudio) untuk menunda idle (F10). (M)
+- [ ] T4.3 Matikan layar saat idle terpisah dari shutdown (F11). (M)
+- [ ] T4.4 Riwayat aksi (log JSON ringan + tampilan daftar) (F12). (S)
+- [ ] T4.5 Lokalisasi Indonesia/Inggris lewat resource `.resx`. (M)
+
+## Fase 5 — Kualitas
+
+- [ ] T5.1 Uji akurasi: 20 kali timer 1 menit, ukur selisih, target ±2 detik. (S)
+- [ ] T5.2 Uji sleep/resume, ganti jam sistem, kunci layar, remote desktop. (M)
+- [ ] T5.3 Uji pembatalan di detik terakhir dan tunda berulang. (S)
+- [ ] T5.4 Profil memori/CPU saat idle di tray (target < 60 MB, ~0% CPU). (S)
+- [ ] T5.5 Uji di Windows 10 dan 11, DPI 100/150/200%. (M)
+- [ ] T5.6 Pastikan tidak ada koneksi jaringan keluar. (S)
+
+## Fase 6 — Rilis
+
+- [ ] T6.1 Ikon aplikasi dan aset (ico multi-ukuran). (S)
+- [ ] T6.2 Build single-file self-contained + installer (Inno Setup/MSIX). (M)
+- [ ] T6.3 Versi 1.0.0, changelog, README dengan tangkapan layar. (S)
+- [ ] T6.4 Rilis di GitHub Releases. (S)
+
+## Urutan Prioritas
+
+MVP = Fase 0 → 1 → 2 → 3 → 3b (mulai dari Office + Notepad, lalu perluas). Setelah itu Fase 5 sebelum rilis 1.0; Fase 4 masuk 1.1.
+
+## Definition of Done
+
+- Semua unit test hijau, analyzer bersih.
+- Kriteria keberhasilan PRD bagian 8 terpenuhi.
+- Diuji manual sampai komputer benar-benar mati oleh timer, jadwal, dan idle.

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Auto Shutdown Timer — Prototype GUI</title>
+<style>
+  :root{--bg:#121212;--surf:#1c1c1e;--surf2:#262629;--line:#2f2f33;--tx:#e6e6e6;--tx2:#9a9aa0;--acc:#4f9dff;--warn:#ffb020;--bad:#ff5a5f;--ok:#3ddc97}
+  *{box-sizing:border-box;margin:0}
+  body{background:#0b0b0c;color:var(--tx);font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;min-height:100vh;display:flex;flex-wrap:wrap;gap:40px;justify-content:center;align-items:flex-start;padding:40px 20px}
+  h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--tx2);margin-bottom:10px;font-weight:600}
+  .win{width:360px;height:520px;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 20px 60px #000a;overflow:hidden;display:flex;flex-direction:column;position:relative}
+  .title{height:36px;display:flex;align-items:center;padding:0 8px 0 14px;font-size:12px;color:var(--tx2);gap:8px;background:var(--surf)}
+  .title .sp{flex:1}
+  .title button{background:none;border:0;color:var(--tx2);width:30px;height:26px;border-radius:5px;cursor:pointer;font-size:13px}
+  .title button:hover{background:var(--surf2);color:var(--tx)}
+  .tabs{display:flex;gap:4px;padding:10px 14px 0}
+  .tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:var(--tx2);padding:8px 0;font-size:13px;cursor:pointer}
+  .tabs button.on{color:var(--tx);border-color:var(--acc)}
+  .pane{display:none;padding:18px 18px;flex:1;overflow:auto}
+  .pane.on{display:flex;flex-direction:column;gap:14px}
+  .clock{text-align:center;padding:10px 0 2px}
+  .clock .t{font-size:56px;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .clock .s{font-size:13px;color:var(--tx2);margin-top:2px}
+  .ring{height:4px;background:var(--surf2);border-radius:2px;overflow:hidden}
+  .ring i{display:block;height:100%;width:0;background:var(--acc);transition:width .5s linear}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{flex:1;min-width:56px;background:var(--surf);border:1px solid var(--line);color:var(--tx);padding:9px 0;border-radius:8px;cursor:pointer;font-size:13px}
+  .chip:hover{border-color:#44444a}.chip.on{border-color:var(--acc);background:#16263a;color:#fff}
+  .row{display:flex;align-items:center;gap:8px;font-size:13px}
+  .row .sp{flex:1}
+  label.k{font-size:12px;color:var(--tx2)}
+  input[type=number],input[type=time],select{background:var(--surf);border:1px solid var(--line);color:var(--tx);padding:8px 10px;border-radius:8px;font:inherit;font-size:13px;width:70px;color-scheme:dark}
+  select,input[type=time]{width:100%}
+  .btns{display:flex;gap:10px;margin-top:auto}
+  .btn{flex:1;padding:11px 0;border-radius:8px;border:0;font-size:14px;cursor:pointer;font-weight:600}
+  .btn.p{background:var(--acc);color:#04111f}.btn.p:hover{filter:brightness(1.1)}
+  .btn.s{background:var(--surf2);color:var(--tx)}.btn.d{background:#3a1d1f;color:var(--bad)}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .days{display:flex;gap:6px}.days .chip{min-width:0;padding:8px 0;font-size:12px}
+  .sw{position:relative;width:38px;height:22px;background:var(--surf2);border-radius:11px;cursor:pointer;flex:none;transition:.15s}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#bbb;transition:.15s}
+  .sw.on{background:var(--acc)}.sw.on::after{left:19px;background:#fff}
+  input[type=range]{width:100%;accent-color:var(--acc)}
+  .card{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+  .note{font-size:12px;color:var(--tx2);line-height:1.5}
+  .gear{position:absolute;inset:36px 0 0 0;background:var(--bg);padding:18px;display:none;flex-direction:column;gap:14px;z-index:5}
+  .gear.on{display:flex}
+  .gear h3{font-size:15px;font-weight:600}
+  .warn{width:340px;height:auto;border-color:#5a4210}
+  .warn .body{padding:18px;display:flex;flex-direction:column;gap:10px;text-align:center}
+  .warn .big{font-size:40px;font-weight:300;color:var(--warn);font-variant-numeric:tabular-nums}
+  .warn .head{display:flex;align-items:center;gap:8px;justify-content:center;font-weight:600;color:var(--warn)}
+  .tray{width:260px;height:auto}
+  .menu{background:var(--surf);padding:6px;display:flex;flex-direction:column}
+  .menu div{padding:8px 12px;font-size:13px;border-radius:6px;cursor:pointer}
+  .menu div:hover{background:var(--surf2)}.menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+  .tip{padding:10px 12px;font-size:12px;background:#000;color:var(--tx);border-bottom:1px solid var(--line)}
+  .state{display:inline-block;width:8px;height:8px;border-radius:50%;background:#666;margin-right:6px}
+  .state.run{background:var(--acc)}.state.warn{background:var(--warn)}
+</style>
+</head>
+<body>
+
+<div>
+  <h2>1 · Jendela utama (interaktif)</h2>
+  <div class="win" id="main">
+    <div class="title"><span><span class="state" id="dot"></span>Auto Shutdown Timer</span><span class="sp"></span>
+      <button onclick="gear(1)" title="Pengaturan">⚙</button><button>─</button><button>✕</button></div>
+    <div class="tabs">
+      <button class="on" data-t="timer">Timer</button><button data-t="jadwal">Jadwal</button><button data-t="idle">Idle</button><button data-t="simpan">Simpan</button>
+    </div>
+
+    <div class="pane on" id="p-timer">
+      <div class="clock"><div class="t" id="clk">01:00:00</div><div class="s" id="sub">Belum dimulai</div></div>
+      <div class="ring"><i id="bar"></i></div>
+      <div class="chips" id="presets">
+        <button class="chip" data-m="15">15m</button><button class="chip" data-m="30">30m</button>
+        <button class="chip on" data-m="60">60m</button><button class="chip" data-m="90">90m</button><button class="chip" data-m="120">120m</button>
+      </div>
+      <div class="row"><label class="k">Kustom</label><input type="number" id="ch" min="0" max="23" value="1"><span>jam</span><input type="number" id="cm" min="0" max="59" value="0"><span>mnt</span></div>
+      <div><label class="k">Aksi akhir</label>
+        <select id="act"><option>Shutdown</option><option>Restart</option><option>Sleep</option><option>Hibernate</option><option>Matikan layar saja</option></select></div>
+      <div class="btns"><button class="btn p" id="go">Mulai</button><button class="btn s" id="pause" disabled>Jeda</button><button class="btn d" id="stop" disabled>Batal</button></div>
+    </div>
+
+    <div class="pane" id="p-jadwal">
+      <div class="row"><span>Matikan otomatis tiap hari</span><span class="sp"></span><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+      <div><label class="k">Jam</label><input type="time" value="23:30"></div>
+      <div><label class="k">Hari aktif</label>
+        <div class="days"><button class="chip on">Sen</button><button class="chip on">Sel</button><button class="chip on">Rab</button><button class="chip on">Kam</button><button class="chip on">Jum</button><button class="chip on">Sab</button><button class="chip on">Min</button></div></div>
+      <div><label class="k">Aksi</label><select><option>Shutdown</option><option>Sleep</option><option>Hibernate</option></select></div>
+      <p class="note">Berikutnya: hari ini pukul 23:30. Peringatan muncul 60 detik sebelumnya.</p>
+    </div>
+
+    <div class="pane" id="p-idle">
+      <div class="row"><span>Matikan jika tidak ada aktivitas</span><span class="sp"></span><div class="sw" onclick="this.classList.toggle('on')"></div></div>
+      <div class="card"><div class="row"><label class="k">Setelah idle</label><span class="sp"></span><b id="iv">30 menit</b></div>
+        <input type="range" min="5" max="180" step="5" value="30" oninput="iv.textContent=this.value+' menit'"></div>
+      <div class="row"><span>Jangan hitung saat media diputar</span><span class="sp"></span><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="card"><div class="row"><label class="k">Matikan layar saja setelah</label><span class="sp"></span><b>5 menit</b></div>
+        <p class="note">Layar mati lebih cepat dari shutdown, mengurangi risiko burn-in.</p></div>
+    </div>
+
+    <div class="pane" id="p-simpan">
+      <div class="row"><span>Simpan pekerjaan sebelum mati</span><span class="sp"></span><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+      <div><label class="k">Folder untuk file baru</label>
+        <div class="row"><input type="text" value="D:\AutoSave" style="flex:1;background:var(--surf);border:1px solid var(--line);color:var(--tx);padding:8px 10px;border-radius:8px;font:inherit;font-size:13px"><button class="chip" style="flex:none;padding:8px 12px">Pilih…</button></div></div>
+      <div class="card"><label class="k">Aplikasi yang disimpan</label>
+        <div class="row"><span>Word / Excel / PowerPoint</span><span class="sp"></span><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="row"><span>Notepad / Notepad++</span><span class="sp"></span><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="row"><span>VS Code</span><span class="sp"></span><div class="sw on" onclick="this.classList.toggle('on')"></div></div></div>
+      <div><label class="k">Jika ada yang gagal disimpan</label><select><option selected>Batalkan shutdown</option><option>Tetap lanjut</option></select></div>
+      <p class="note">File yang sudah punya nama disimpan di tempatnya. File baru masuk ke D:\AutoSave\tanggal_jam\Aplikasi\.</p>
+      <div class="btns"><button class="btn s">Simpan sekarang</button><button class="btn s">Buka folder</button></div>
+    </div>
+
+    <div class="gear" id="gear">
+      <div class="row"><h3>Pengaturan</h3><span class="sp"></span><button class="btn s" style="flex:none;padding:6px 12px" onclick="gear(0)">Tutup</button></div>
+      <div class="row"><span>Mulai bersama Windows</span><span class="sp"></span><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="row"><span>Paksa tutup aplikasi saat shutdown</span><span class="sp"></span><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+      <div><label class="k">Durasi peringatan</label><select><option>30 detik</option><option selected>60 detik</option><option>120 detik</option></select></div>
+      <div><label class="k">Tema</label><select><option selected>Gelap</option><option>Terang</option><option>Ikuti sistem</option></select></div>
+      <div><label class="k">Bahasa</label><select><option selected>Indonesia</option><option>English</option></select></div>
+      <div class="row"><span>Hotkey mulai</span><span class="sp"></span><code>Ctrl+Alt+S</code></div>
+      <div class="row"><span>Hotkey batal</span><span class="sp"></span><code>Ctrl+Alt+C</code></div>
+    </div>
+  </div>
+</div>
+
+<div>
+  <h2>2 · Jendela peringatan</h2>
+  <div class="win warn">
+    <div class="body">
+      <div class="head">⚠ Komputer akan mati</div>
+      <div class="big" id="wc">00:42</div>
+      <div class="note">Aplikasi akan menyimpan pekerjaan Anda otomatis.<br>File baru → D:\AutoSave\2026-12-06_2330\</div>
+      <div class="btns" style="margin-top:6px"><button class="btn s">Tunda 15 menit</button><button class="btn p" autofocus>Batal</button></div>
+    </div>
+  </div>
+  <br>
+  <h2>3 · Tray</h2>
+  <div class="win tray">
+    <div class="tip" id="tip">Tidak ada timer</div>
+    <div class="menu">
+      <div>Mulai 30 menit</div><div>Mulai 60 menit</div><div>Mulai 90 menit</div><hr>
+      <div>Batalkan timer</div><div>Buka</div><hr><div>Keluar</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+$$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button,.pane').forEach(e=>e.classList.remove('on'));b.classList.add('on');$('#p-'+b.dataset.t).classList.add('on')});
+$$('#p-jadwal .days .chip').forEach(c=>c.onclick=()=>c.classList.toggle('on'));
+function gear(on){$('#gear').classList.toggle('on',!!on)}
+const f=n=>String(n).padStart(2,'0'),fmt=s=>`${f(s/3600|0)}:${f(s%3600/60|0)}:${f(s%60)}`;
+let total=3600,left=3600,tm=null,paused=false;
+$$('#presets .chip').forEach(c=>c.onclick=()=>{if(tm)return;$$('#presets .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');const m=+c.dataset.m;$('#ch').value=m/60|0;$('#cm').value=m%60;show(m*60)});
+['#ch','#cm'].forEach(s=>$(s).oninput=()=>{if(tm)return;$$('#presets .chip').forEach(x=>x.classList.remove('on'));show(($('#ch').value*60+ +$('#cm').value)*60)});
+function show(s){total=left=s;$('#clk').textContent=fmt(s)}
+function ui(){const run=!!tm||paused;$('#go').disabled=run;$('#pause').disabled=!run;$('#stop').disabled=!run;
+  $('#dot').className='state '+(left<=60&&run?'warn':run?'run':'');
+  $('#bar').style.width=run?(100-left/total*100)+'%':'0';$('#clk').style.color=left<=60&&run?'var(--warn)':'';
+  $('#tip').textContent=run?`${$('#act').value} dalam ${fmt(left)}`:'Tidak ada timer';
+  $('#sub').textContent=run?(paused?'Dijeda':`${$('#act').value} pukul ${new Date(Date.now()+left*1000).toTimeString().slice(0,5)}`):'Belum dimulai'}
+function tick(){left--;$('#clk').textContent=fmt(left);if(left<=0){stop();$('#sub').textContent='Selesai (simulasi)';return}ui()}
+$('#go').onclick=()=>{if(left<60)left=60;total=left;tm=setInterval(tick,1000);paused=false;ui()};
+$('#pause').onclick=()=>{if(paused){tm=setInterval(tick,1000);paused=false;$('#pause').textContent='Jeda'}else{clearInterval(tm);tm=null;paused=true;$('#pause').textContent='Lanjut'}ui()};
+function stop(){clearInterval(tm);tm=null;paused=false;$('#pause').textContent='Jeda';left=total;$('#clk').textContent=fmt(left);ui()}
+$('#stop').onclick=stop;
+let w=42;setInterval(()=>{w=w<=0?60:w-1;$('#wc').textContent='00:'+f(w)},1000);
+ui();
+</script>
+</body>
+</html>

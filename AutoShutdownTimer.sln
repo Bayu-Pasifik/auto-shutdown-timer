@@ -1,0 +1,41 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{C1D2B8DB-106A-49DC-977E-87074CE7CD85}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AutoShutdownTimer.Core", "src\AutoShutdownTimer.Core\AutoShutdownTimer.Core.csproj", "{5D34735F-1863-4225-AD0B-942F74E04631}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AutoShutdownTimer.App", "src\AutoShutdownTimer.App\AutoShutdownTimer.App.csproj", "{0090225E-9BC7-4594-8C7D-E84EA5F13348}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AutoShutdownTimer.Tests", "src\AutoShutdownTimer.Tests\AutoShutdownTimer.Tests.csproj", "{50317E81-D7F2-4268-A4D7-4BBA03214AF6}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{5D34735F-1863-4225-AD0B-942F74E04631}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5D34735F-1863-4225-AD0B-942F74E04631}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5D34735F-1863-4225-AD0B-942F74E04631}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5D34735F-1863-4225-AD0B-942F74E04631}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0090225E-9BC7-4594-8C7D-E84EA5F13348}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0090225E-9BC7-4594-8C7D-E84EA5F13348}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0090225E-9BC7-4594-8C7D-E84EA5F13348}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0090225E-9BC7-4594-8C7D-E84EA5F13348}.Release|Any CPU.Build.0 = Release|Any CPU
+		{50317E81-D7F2-4268-A4D7-4BBA03214AF6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{50317E81-D7F2-4268-A4D7-4BBA03214AF6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{50317E81-D7F2-4268-A4D7-4BBA03214AF6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{50317E81-D7F2-4268-A4D7-4BBA03214AF6}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{5D34735F-1863-4225-AD0B-942F74E04631} = {C1D2B8DB-106A-49DC-977E-87074CE7CD85}
+		{0090225E-9BC7-4594-8C7D-E84EA5F13348} = {C1D2B8DB-106A-49DC-977E-87074CE7CD85}
+		{50317E81-D7F2-4268-A4D7-4BBA03214AF6} = {C1D2B8DB-106A-49DC-977E-87074CE7CD85}
+	EndGlobalSection
+EndGlobal
