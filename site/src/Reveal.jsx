@@ -23,17 +23,23 @@ export default function Reveal({
       setShown(true)
       return
     }
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setShown(true)
-          io.disconnect()
-        }
-      },
-      { threshold: 0.2, rootMargin: '0px 0px -8% 0px' },
-    )
-    io.observe(el)
-    return () => io.disconnect()
+    // IntersectionObserver treats a fully clipped target as not intersecting,
+    // so the reveal would never fire. Measure the box ourselves instead.
+    const check = () => {
+      const r = el.getBoundingClientRect()
+      if (r.top < window.innerHeight * 0.92 && r.bottom > 0) {
+        setShown(true)
+        cleanup()
+      }
+    }
+    const cleanup = () => {
+      window.removeEventListener('scroll', check)
+      window.removeEventListener('resize', check)
+    }
+    window.addEventListener('scroll', check, { passive: true })
+    window.addEventListener('resize', check)
+    check()
+    return cleanup
   }, [])
 
   return (

@@ -150,6 +150,12 @@ function Install() {
 }
 
 export default function App() {
+  // Page is rendered client-side, so the browser's native #hash scroll runs too early.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1))
+    if (id) document.getElementById(id)?.scrollIntoView()
+  }, [])
+
   return (
     <>
       <Hero />
