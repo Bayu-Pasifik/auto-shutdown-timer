@@ -81,6 +81,7 @@ public class HotExitTests
     public void NotepadPlusPlus(string? xml, bool expected) => Assert.Equal(expected, HotExit.NotepadPlusPlusEnabled(xml));
 }
 
+[Collection("Localization")]
 public class SaveReportTests
 {
     [Fact]

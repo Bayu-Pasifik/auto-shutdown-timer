@@ -158,8 +158,15 @@
                     </Border>
                     <TextBlock Text="Aksi" Style="{StaticResource Label}" Margin="0,16,0,5"/>
                     <ComboBox ItemsSource="{Binding Actions}" SelectedItem="{Binding IdleAction}" AutomationProperties.Name="Aksi idle"/>
-                    <TextBlock Style="{StaticResource Note}" Margin="0,18,0,0"
-                               Text="Idle dihitung dari input keyboard dan mouse terakhir. Peringatan dibatalkan otomatis bila Anda kembali aktif."/>
+                    <DockPanel Margin="0,16,0,0">
+                        <CheckBox Style="{StaticResource Switch}" DockPanel.Dock="Right" IsChecked="{Binding PauseWhenMedia}" AutomationProperties.Name="Jangan hitung saat media diputar"/>
+                        <TextBlock Text="Jangan hitung saat media diputar" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <TextBlock Text="{Binding MediaStatus}" Style="{StaticResource Note}" Margin="0,6,0,0" AutomationProperties.Name="Status media"/>
+                    <TextBlock Text="Matikan layar saja setelah idle" Style="{StaticResource Label}" Margin="0,16,0,5"/>
+                    <ComboBox ItemsSource="{Binding MonitorOffOptions}" SelectedItem="{Binding MonitorOff}" AutomationProperties.Name="Matikan layar setelah"/>
+                    <TextBlock Style="{StaticResource Note}" Margin="0,16,0,0"
+                               Text="Layar bisa dimatikan lebih cepat daripada shutdown untuk mengurangi risiko burn-in. Idle dihitung dari input keyboard dan mouse terakhir; peringatan dibatalkan otomatis bila Anda kembali aktif."/>
                 </StackPanel>
             </TabItem>
             <!-- SIMPAN -->
@@ -196,6 +203,26 @@
                 </StackPanel>
                 </ScrollViewer>
             </TabItem>
+            <!-- RIWAYAT -->
+            <TabItem Header="Riwayat" AutomationProperties.Name="Tab Riwayat">
+                <DockPanel Margin="20,16,20,20" DataContext="{Binding Config}">
+                    <Button DockPanel.Dock="Bottom" Content="Hapus riwayat" Style="{StaticResource SecondaryButton}" Margin="0,12,0,0" Command="{Binding ClearHistoryCommand}"/>
+                    <TextBlock DockPanel.Dock="Top" Text="Aksi terakhir" Style="{StaticResource Label}"/>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding HistoryItems}" AutomationProperties.Name="Daftar riwayat">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="92"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Time}" Foreground="{DynamicResource Text2Brush}" FontSize="12"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Message}" TextWrapping="Wrap" FontSize="13"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </TabItem>
         </TabControl>
 
         <!-- PENGATURAN -->
@@ -218,7 +245,20 @@
                 <ComboBox ItemsSource="{Binding WarningOptions}" SelectedItem="{Binding Warning}" Margin="0,0,0,14" AutomationProperties.Name="Durasi peringatan"/>
                 <TextBlock Text="Tema" Style="{StaticResource Label}"/>
                 <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" AutomationProperties.Name="Tema"/>
-                <TextBlock Style="{StaticResource Note}" Margin="0,18,0,0"
+                <TextBlock Text="Hotkey global (Ctrl/Alt/Win + tombol)" Style="{StaticResource Label}" Margin="0,14,0,5"/>
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,5,0">
+                        <TextBlock Text="Mulai timer terakhir" Style="{StaticResource Label}"/>
+                        <TextBox Text="{Binding StartHotkey, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="Hotkey mulai"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="5,0,0,0">
+                        <TextBlock Text="Batalkan timer" Style="{StaticResource Label}"/>
+                        <TextBox Text="{Binding CancelHotkey, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="Hotkey batal"/>
+                    </StackPanel>
+                </Grid>
+                <TextBlock Text="{Binding HotkeyError}" Foreground="{DynamicResource BadBrush}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap" AutomationProperties.Name="Galat hotkey"/>
+                <TextBlock Style="{StaticResource Note}" Margin="0,14,0,0"
                            Text="Paksa tutup mencegah aplikasi yang menolak menutup menggagalkan shutdown, tetapi data yang belum tersimpan bisa hilang."/>
             </StackPanel>
         </Grid>

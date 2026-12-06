@@ -60,5 +60,7 @@ public sealed class AppSettings
     public AutoSaveSettings AutoSave { get; set; } = new();
     public HotkeySettings Hotkeys { get; set; } = new();
     public string? LastReportPath { get; set; }
+    /// <summary>Durasi timer terakhir (menit), dipakai hotkey "mulai timer terakhir".</summary>
+    public int LastDurationMinutes { get; set; } = 60;
     public ActiveTimerRecord? ActiveTimer { get; set; }
 }

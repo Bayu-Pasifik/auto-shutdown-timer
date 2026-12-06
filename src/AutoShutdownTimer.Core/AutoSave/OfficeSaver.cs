@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using AutoShutdownTimer.Core.Text;
 
 namespace AutoShutdownTimer.Core.AutoSave;
 
@@ -80,7 +81,7 @@ public sealed class OfficeSaver : IAppSaver
         }
         catch (COMException ex)
         {
-            items.Add(new SaveItem(Name, "(semua dokumen)", SaveOutcome.Failed, Message: $"{Name} sibuk atau menolak ({ex.Message.Trim()})"));
+            items.Add(new SaveItem(Name, T.Get("save.all"), SaveOutcome.Failed, Message: T.Get("save.err.busy", Name, ex.Message.Trim())));
         }
         finally { Marshal.ReleaseComObject(raw); }
         return items;
@@ -103,7 +104,7 @@ public sealed class OfficeSaver : IAppSaver
         }
         catch (COMException ex)
         {
-            return new SaveItem(Name, "(dokumen)", SaveOutcome.Failed, Message: ex.Message.Trim());
+            return new SaveItem(Name, T.Get("save.doc"), SaveOutcome.Failed, Message: ex.Message.Trim());
         }
 
         try
@@ -117,7 +118,7 @@ public sealed class OfficeSaver : IAppSaver
                 return new SaveItem(Name, title, SaveOutcome.SavedNew, target);
             }
             if (readOnly())
-                return new SaveItem(Name, title, SaveOutcome.Failed, Message: "dokumen hanya-baca, perubahan tidak bisa disimpan di tempat asal");
+                return new SaveItem(Name, title, SaveOutcome.Failed, Message: T.Get("save.err.readonly"));
             save();
             return new SaveItem(Name, title, SaveOutcome.SavedInPlace, Path.Combine(dir, title));
         }

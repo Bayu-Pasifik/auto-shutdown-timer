@@ -18,7 +18,9 @@ public sealed class AppController : IDisposable
     private int _tickCount;
     private bool _executing;
 
-    public AppController(SettingsStore store, IPowerActionService? power = null, IClock? clock = null)
+    private readonly IIdleProvider _idleProvider;
+
+    public AppController(SettingsStore store, IPowerActionService? power = null, IClock? clock = null, IIdleProvider? idleProvider = null)
     {
         Store = store;
         Settings = store.Load();
@@ -27,8 +29,15 @@ public sealed class AppController : IDisposable
         Timer = new CountdownTimer(Clock, Settings.WarningSeconds);
         Persistence = new TimerPersistence(Timer, Store, Settings, Clock);
         Schedule = new ScheduleService(Clock);
-        Idle = new IdleMonitor(new Win32IdleProvider());
+        _idleProvider = idleProvider ?? new Win32IdleProvider();
+        Idle = new IdleMonitor(_idleProvider);
+        MonitorIdle = new IdleMonitor(_idleProvider);
+        Media = new MediaActivityTracker(Clock, new WasapiAudioLevelSource());
+        Idle.SuppressWhen = MediaSuppresses;
+        MonitorIdle.SuppressWhen = MediaSuppresses;
+        MonitorIdle.ThresholdReached += (_, _) => TurnMonitorOff();
         Autostart = new AutostartService();
+        Log = new HistoryLog(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(store.Path)!, "history.jsonl"), Clock);
         AutoSave = new AutoSaveCoordinator(
             [new OfficeSaver(OfficeKind.Word), new OfficeSaver(OfficeKind.Excel), new OfficeSaver(OfficeKind.PowerPoint), .. EditorWindowSaver.Defaults()],
             Clock);
@@ -50,8 +59,22 @@ public sealed class AppController : IDisposable
     public TimerPersistence Persistence { get; }
     public ScheduleService Schedule { get; }
     public IdleMonitor Idle { get; }
+
+    /// <summary>Idle terpisah untuk mematikan layar saja (F11), lebih cepat dari shutdown.</summary>
+    public IdleMonitor MonitorIdle { get; }
+    public MediaActivityTracker Media { get; }
     public AutostartService Autostart { get; }
     public AutoSaveCoordinator AutoSave { get; }
+    public HistoryLog Log { get; }
+
+    /// <summary>Riwayat berubah (untuk menyegarkan tampilan).</summary>
+    public event EventHandler? HistoryChanged;
+
+    private void Record(HistoryKind kind, string message)
+    {
+        Log.Add(kind, message);
+        HistoryChanged?.Invoke(this, EventArgs.Empty);
+    }
     public SaveReport? LastReport { get; private set; }
 
     /// <summary>Status singkat proses simpan otomatis (untuk jendela peringatan).</summary>
@@ -81,6 +104,8 @@ public sealed class AppController : IDisposable
         Schedule.Settings = Settings.Schedule;
         Idle.Enabled = Settings.Idle.Enabled;
         Idle.Threshold = TimeSpan.FromMinutes(Settings.Idle.Minutes);
+        MonitorIdle.Enabled = Settings.Idle.MonitorOffMinutes > 0;
+        MonitorIdle.Threshold = TimeSpan.FromMinutes(Math.Max(1, Settings.Idle.MonitorOffMinutes));
         try
         {
             var exe = Environment.ProcessPath;
@@ -102,24 +127,33 @@ public sealed class AppController : IDisposable
         }
     }
 
+    /// <summary>Dipicu setelah pengaturan berubah (mis. untuk mendaftar ulang hotkey).</summary>
+    public event EventHandler? SettingsApplied;
+
     public void ApplyAndSave()
     {
         ApplySettings();
         SaveSettings();
+        SettingsApplied?.Invoke(this, EventArgs.Empty);
     }
 
     public void StartTimer(TimeSpan duration, PowerAction action)
     {
         WarningSource = TriggerSource.Manual;
+        Settings.LastDurationMinutes = (int)Math.Round(duration.TotalMinutes);
         Timer.Start(duration, action);
+        Record(HistoryKind.Start, $"Timer dimulai: {(int)Math.Round(duration.TotalMinutes)} menit, aksi {ActionOption.For(action).Label}.");
     }
 
-    public void Cancel() => Timer.Cancel();
+    public void Cancel()
+    {
+        if (Timer.Cancel()) Record(HistoryKind.Cancel, "Timer dibatalkan.");
+    }
 
     public void Postpone(TimeSpan extra)
     {
         WarningSource = TriggerSource.Manual;
-        Timer.Postpone(extra);
+        if (Timer.Postpone(extra)) Record(HistoryKind.Postpone, $"Ditunda {(int)extra.TotalMinutes} menit.");
     }
 
     /// <summary>Jalankan simpan otomatis sekarang (juga dipakai tombol "Simpan sekarang").</summary>
@@ -128,6 +162,7 @@ public sealed class AppController : IDisposable
         var progress = new Progress<string>(s => SaveStatus?.Invoke(this, s));
         var report = await AutoSave.RunAsync(Settings.AutoSave, progress: progress);
         LastReport = report;
+        if (report.Items.Count > 0) Record(HistoryKind.Saved, "Simpan otomatis: " + report.Summary);
         if (report.Folder is not null)
         {
             Settings.LastReportPath = System.IO.Path.Combine(report.Folder, "report.txt");
@@ -153,19 +188,30 @@ public sealed class AppController : IDisposable
         if (Timer.State is TimerState.Warning or TimerState.Executing) return;
         WarningSource = source;
         Timer.BeginWarning(action);
+        Record(source == TriggerSource.Idle ? HistoryKind.Idle : HistoryKind.Schedule,
+            $"{(source == TriggerSource.Idle ? "Idle" : "Jadwal")} memicu peringatan, aksi {ActionOption.For(action).Label}.");
+    }
+
+    private bool MediaSuppresses() => Settings.Idle.PauseWhenMediaPlaying && Media.IsMediaPlaying;
+
+    private void TurnMonitorOff()
+    {
+        if (Power.Execute(PowerAction.MonitorOff, false)) Record(HistoryKind.Monitor, "Layar dimatikan karena idle.");
     }
 
     private void OnTick()
     {
         Timer.Tick();
         _tickCount++;
+        if (_tickCount % 4 == 0 && (Idle.Enabled || MonitorIdle.Enabled)) Media.Sample(); // tiap 1 detik
         if (_tickCount % 20 == 0) // tiap 5 detik
         {
             Idle.Check();
+            MonitorIdle.Check();
             Schedule.Check();
             // Peringatan karena idle dibatalkan bila pengguna kembali aktif.
             if (Timer.State == TimerState.Warning && WarningSource == TriggerSource.Idle
-                && new Win32IdleProvider().GetIdleTime() < TimeSpan.FromSeconds(5))
+                && (_idleProvider.GetIdleTime() < TimeSpan.FromSeconds(5) || MediaSuppresses()))
                 Timer.Cancel();
         }
     }
@@ -185,8 +231,10 @@ public sealed class AppController : IDisposable
             if (BeforeExecute is not null && !await BeforeExecute(action))
             {
                 Notice?.Invoke(this, "Aksi dibatalkan karena ada pekerjaan yang gagal disimpan.");
+                Record(HistoryKind.Blocked, "Aksi dibatalkan: ada dokumen yang gagal disimpan.");
                 return;
             }
+            Record(HistoryKind.Execute, $"Menjalankan {ActionOption.For(action).Label}.");
             if (!Power.Execute(action, Settings.ForceCloseApps))
                 Notice?.Invoke(this, "Gagal menjalankan aksi daya.");
         }

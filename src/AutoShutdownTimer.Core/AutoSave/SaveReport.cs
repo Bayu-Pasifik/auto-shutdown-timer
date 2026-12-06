@@ -1,4 +1,5 @@
 using System.Text;
+using AutoShutdownTimer.Core.Text;
 
 namespace AutoShutdownTimer.Core.AutoSave;
 
@@ -28,26 +29,33 @@ public sealed class SaveReport
     public int SavedCount => Items.Count(i => i.Outcome is SaveOutcome.SavedInPlace or SaveOutcome.SavedNew);
     public int FailedCount => Items.Count(i => i.Outcome == SaveOutcome.Failed);
 
-    public string Summary =>
-        Items.Count == 0 ? "Tidak ada pekerjaan yang perlu disimpan."
-        : $"{SavedCount} disimpan, {FailedCount} gagal" + (Items.Any(i => i.Outcome is SaveOutcome.Protected or SaveOutcome.Unsupported) ? ", ada catatan." : ".");
+    public string Summary
+    {
+        get
+        {
+            if (Items.Count == 0) return T.Get("report.none");
+            var hasNotes = Items.Any(i => i.Outcome is SaveOutcome.Protected or SaveOutcome.Unsupported);
+            return T.Get(hasNotes ? "report.summary.notes" : "report.summary", SavedCount, FailedCount);
+        }
+    }
 
     public string ToText()
     {
         var sb = new StringBuilder();
-        sb.AppendLine($"Laporan simpan otomatis — {StartedAt.LocalDateTime:yyyy-MM-dd HH:mm:ss}");
+        sb.AppendLine(T.Get("report.header", StartedAt.LocalDateTime));
         sb.AppendLine(Summary);
-        if (Folder is not null) sb.AppendLine($"Folder: {Folder}{(UsedFallbackFolder ? " (folder cadangan; folder yang dipilih tidak bisa dibuat)" : "")}");
+        if (Folder is not null)
+            sb.AppendLine(T.Get("report.folder", Folder) + (UsedFallbackFolder ? T.Get("report.fallback") : ""));
         sb.AppendLine();
         foreach (var i in Items)
         {
             var label = i.Outcome switch
             {
-                SaveOutcome.SavedInPlace => "DISIMPAN",
-                SaveOutcome.SavedNew => "DISIMPAN (BARU)",
-                SaveOutcome.Protected => "DILINDUNGI",
-                SaveOutcome.Unsupported => "CATATAN",
-                _ => "GAGAL",
+                SaveOutcome.SavedInPlace => T.Get("report.saved"),
+                SaveOutcome.SavedNew => T.Get("report.savednew"),
+                SaveOutcome.Protected => T.Get("report.protected"),
+                SaveOutcome.Unsupported => T.Get("report.note"),
+                _ => T.Get("report.failed"),
             };
             sb.Append($"[{label}] {i.App}: {i.Title}");
             if (i.Path is not null) sb.Append($" → {i.Path}");

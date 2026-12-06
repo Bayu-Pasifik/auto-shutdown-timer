@@ -14,6 +14,7 @@ public partial class App : Application
     private TrayService? _tray;
     private MainWindow? _main;
     private WarningWindow? _warning;
+    private HotkeyService? _hotkeys;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -25,7 +26,8 @@ public partial class App : Application
         var dry = Environment.GetEnvironmentVariable("AST_DRY_RUN");
         _controller = new AppController(
             new SettingsStore(string.IsNullOrEmpty(settingsPath) ? null : settingsPath),
-            string.IsNullOrEmpty(dry) ? null : new DryRunPowerService(dry));
+            string.IsNullOrEmpty(dry) ? null : new DryRunPowerService(dry),
+            idleProvider: Environment.GetEnvironmentVariable("AST_FAKE_IDLE") is { Length: > 0 } fake ? new FileIdleProvider(fake) : null);
         ThemeService.Apply(_controller.Settings.Theme);
 
         _main = new MainWindow(new MainViewModel(_controller));
@@ -34,6 +36,11 @@ public partial class App : Application
         _controller.Timer.StateChanged += (_, _) => OnTimerState();
         _controller.Timer.Ticked += (_, _) => _warning?.Update();
         _controller.SaveStatus += (_, s) => _warning?.SetStatus(s);
+
+        _hotkeys = new HotkeyService();
+        _hotkeys.Pressed += (_, id) => OnHotkey(id);
+        _controller.SettingsApplied += (_, _) => ApplyHotkeys();
+        ApplyHotkeys();
 
         _controller.Start();
         if (_controller.StartupRestore == RestoreOutcome.Stale)
@@ -45,6 +52,36 @@ public partial class App : Application
     }
 
     private void ShowMain() => _main?.ShowAndActivate();
+
+    private void ApplyHotkeys()
+    {
+        if (_controller is null || _hotkeys is null) return;
+        Register(HotkeyService.StartId, _controller.Settings.Hotkeys.Start, "mulai");
+        Register(HotkeyService.CancelId, _controller.Settings.Hotkeys.Cancel, "batal");
+    }
+
+    private void Register(int id, string text, string label)
+    {
+        if (!Core.Hotkeys.HotkeyParser.TryParse(text, out var hk, out _)) { _hotkeys!.Unregister(id); return; }
+        if (!_hotkeys!.Register(id, hk))
+            _tray?.Balloon("Hotkey tidak aktif", $"Hotkey {label} ({hk}) sudah dipakai aplikasi lain. Ganti di Pengaturan.");
+    }
+
+    private void OnHotkey(int id)
+    {
+        if (_controller is null) return;
+        if (id == HotkeyService.StartId && _controller.Timer.State == TimerState.Idle)
+        {
+            var minutes = Math.Clamp(_controller.Settings.LastDurationMinutes, 1, 24 * 60);
+            _controller.StartTimer(TimeSpan.FromMinutes(minutes), _controller.Settings.DefaultAction);
+            _tray?.Balloon("Timer dimulai", $"{minutes} menit, aksi: {Services.ActionOption.For(_controller.Settings.DefaultAction).Label}.");
+        }
+        else if (id == HotkeyService.CancelId && _controller.Timer.State != TimerState.Idle)
+        {
+            _controller.Cancel();
+            _tray?.Balloon("Timer dibatalkan", "Tidak ada aksi yang akan dijalankan.");
+        }
+    }
 
     private void OnTimerState()
     {
@@ -82,6 +119,7 @@ public partial class App : Application
     {
         if (_main is not null) _main.Quitting = true;
         _warning?.Close();
+        _hotkeys?.Dispose();
         _tray?.Dispose();
         _controller?.Dispose();
         _single?.Dispose();

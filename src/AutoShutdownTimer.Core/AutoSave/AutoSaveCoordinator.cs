@@ -1,4 +1,5 @@
 using System.Text.Json;
+using AutoShutdownTimer.Core.Text;
 using AutoShutdownTimer.Core.Settings;
 using AutoShutdownTimer.Core.Timing;
 
@@ -35,10 +36,10 @@ public sealed class AutoSaveCoordinator
         for (int i = 0; i < enabled.Count; i++)
         {
             var saver = enabled[i];
-            progress?.Report($"Menyimpan {saver.Name} ({i + 1}/{enabled.Count})…");
+            progress?.Report(T.Get("save.progress", saver.Name, i + 1, enabled.Count));
             if (total.IsCancellationRequested)
             {
-                report.Items.Add(new SaveItem(saver.Name, "(semua dokumen)", SaveOutcome.Failed, Message: "waktu total habis, tidak sempat diperiksa"));
+                report.Items.Add(new SaveItem(saver.Name, T.Get("save.all"), SaveOutcome.Failed, Message: T.Get("save.err.timeouttotal")));
                 continue;
             }
             report.Items.AddRange(await RunOneAsync(saver, ctx, perApp, total.Token));
@@ -49,7 +50,7 @@ public sealed class AutoSaveCoordinator
             try { Persist(report, folders); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                report.Items.Add(new SaveItem("Laporan", "report.txt", SaveOutcome.Unsupported, Message: "gagal menulis laporan: " + ex.Message));
+                report.Items.Add(new SaveItem("Laporan", "report.txt", SaveOutcome.Unsupported, Message: T.Get("save.err.report", ex.Message)));
             }
         }
         return report;
@@ -67,14 +68,14 @@ public sealed class AutoSaveCoordinator
         if (done != task)
         {
             cts.Cancel();
-            return [Fail(saver, "waktu habis (aplikasi tidak merespons)")];
+            return [Fail(saver, T.Get("save.err.noresponse"))];
         }
         try { return await task; }
-        catch (OperationCanceledException) { return [Fail(saver, "waktu habis")]; }
+        catch (OperationCanceledException) { return [Fail(saver, T.Get("save.err.timeout"))]; }
         catch (Exception ex) { return [Fail(saver, ex.Message)]; }
     }
 
-    private static SaveItem Fail(IAppSaver s, string msg) => new(s.Name, "(semua dokumen)", SaveOutcome.Failed, Message: msg);
+    private static SaveItem Fail(IAppSaver s, string msg) => new(s.Name, T.Get("save.all"), SaveOutcome.Failed, Message: msg);
 
     private static void Persist(SaveReport report, FolderService folders)
     {
