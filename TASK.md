@@ -34,7 +34,7 @@ Legenda: `[ ]` belum · `[~]` sedang · `[x]` selesai. Estimasi: S (≤2 jam), M
 ## Fase 3 — Tray dan Peringatan
 
 - [x] T3.1 Ikon tray, tooltip sisa waktu (update tiap detik saat < 1 jam, tiap menit sebelumnya). (M)
-- [ ] T3.2 Menu tray: preset cepat, batalkan, buka, keluar. Minimize-to-tray saat jendela ditutup. (M)
+- [x] T3.2 Menu tray: preset cepat, batalkan, buka, keluar. Minimize-to-tray saat jendela ditutup. (M)
 - [x] T3.3 Jendela peringatan topmost dengan hitung mundur, tombol Batalkan dan Tunda 15 menit, bunyi pendek (FR4). (M)
 - [x] T3.4 Single instance dengan Mutex; instance kedua memfokuskan yang pertama (FR3). (S)
 - [x] T3.5 Autostart via `HKCU\...\Run` atau Startup Task; mulai minimized ke tray (F7). (S)
@@ -52,7 +52,7 @@ Legenda: `[ ]` belum · `[~]` sedang · `[x]` selesai. Estimasi: S (≤2 jam), M
 - [x] T3b.8 Kebijakan gagal (F18): batalkan shutdown + toast, atau lanjut. (S)
 - [x] T3b.9 Laporan hasil (F17): tampilkan di jendela peringatan ("Menyimpan 3/4…") dan simpan `report.json` + `report.txt` di folder AutoSave; buka dari tray. (M)
 - [x] T3b.10 UI tab "Simpan": toggle, folder tujuan, daftar aplikasi, kebijakan gagal, tombol "Buka folder AutoSave". (M)
-- [ ] T3b.11 Tes: tiap saver dengan dokumen bernama, dokumen baru, dokumen kosong, dialog tak terduga, aplikasi tidak responsif. Uji di VM. (L) — sebagian: unit test coordinator/folder/policy + uji nyata Word (baru, lama, hanya-baca), Excel, PowerPoint, Notepad (baru, lama), end-to-end timer. Belum: dokumen kosong, dialog tak terduga, app tidak responsif secara nyata.
+- [ ] T3b.11 Tes: tiap saver dengan dokumen bernama, dokumen baru, dokumen kosong, dialog tak terduga, aplikasi tidak responsif. Uji di VM. (L) — sebagian: unit test coordinator/folder/policy + uji nyata Word (baru, lama, hanya-baca), Excel, PowerPoint, Notepad (baru, lama), end-to-end timer. Juga diuji nyata (2026-12-06, harness di luar repo): Notepad kosong/tanpa perubahan dilewati tanpa membuat file; app palsu tidak responsif menghasilkan `Failed` dalam 8,2 dtk, laporan tertulis, tidak macet; app palsu dengan MessageBox error saat Ctrl+S menghasilkan `Failed` dalam 8,2 dtk, tidak ada tombol ditekan (dialog dibiarkan terbuka). Belum: dokumen kosong di Word/Excel/PowerPoint, dialog tak terduga pada aplikasi sungguhan, dan uji di VM.
 - [x] T3b.12 Tombol "Simpan sekarang" manual untuk uji tanpa shutdown. (S)
 
 ## Fase 4 — Fitur Tambahan (v1.1)
@@ -78,6 +78,31 @@ Legenda: `[ ]` belum · `[~]` sedang · `[x]` selesai. Estimasi: S (≤2 jam), M
 - [x] T6.2 Build single-file self-contained + installer (Inno Setup/MSIX). (M)
 - [x] T6.3 Versi 1.0.0, changelog, README dengan tangkapan layar. (S)
 - [x] T6.4 Rilis di GitHub Releases. (S)
+
+## Checklist Uji Manual (sisa)
+
+Dikerjakan manual; centang item induk di atas setelah semua butir terpenuhi.
+
+**T3.6 — peringatan di atas fullscreen**
+- [ ] Mulai timer 1 menit, putar video fullscreen (browser/pemutar); jendela peringatan muncul di atas.
+- [ ] Ulangi dengan game fullscreen (borderless dan exclusive).
+- [ ] Tombol Batalkan dan Tunda 15 menit dapat diklik, lalu fokus kembali ke video/game.
+
+**T5.2 — sleep, jam, kunci layar, remote desktop**
+- [ ] Sleep saat timer berjalan, lalu resume: sisa waktu benar dan tidak shutdown prematur.
+- [ ] Ganti jam sistem maju dan mundur (butuh admin): timer tidak loncat atau macet.
+- [ ] Kunci layar (Win+L) saat timer berjalan: peringatan dan aksi tetap berjalan.
+- [ ] Sesi remote desktop: peringatan terlihat, aksi berjalan.
+
+**T5.5 — versi Windows dan DPI**
+- [ ] Windows 11: UI utuh di DPI 100%, 150%, 200%.
+- [ ] Windows 10: UI utuh di DPI 100%, 150%, 200%.
+- [ ] Tray, jendela peringatan, dan dialog tidak terpotong atau buram di tiap DPI.
+
+**T3b.11 — sisa**
+- [ ] Dokumen kosong di Word, Excel, PowerPoint.
+- [ ] Dialog tak terduga pada aplikasi sungguhan.
+- [ ] Seluruh skenario diulang di VM.
 
 ## Urutan Prioritas
 
