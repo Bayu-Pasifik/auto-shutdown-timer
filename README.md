@@ -44,4 +44,6 @@ dotnet run --project src/AutoShutdownTimer.App
 
 Variabel lingkungan untuk uji: `AST_SETTINGS` (path pengaturan), `AST_DRY_RUN` (path log; aksi daya hanya dicatat), `AST_FAKE_IDLE` (path file berisi detik idle).
 
+Situs: [bayu-pasifik.github.io/auto-shutdown-timer](https://bayu-pasifik.github.io/auto-shutdown-timer/)
+
 Dokumen: [PRD](PRD.md) · [TASK](TASK.md) · [DESIGN](DESIGN.md) · [CHANGELOG](CHANGELOG.md) · [prototype GUI](gui-prototype.html)
