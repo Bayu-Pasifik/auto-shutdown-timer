@@ -1,5 +1,5 @@
 # Membuat paket rilis: exe tunggal self-contained + zip portabel (+ installer bila Inno Setup terpasang).
-param([string]$Version = "1.0.0")
+param([string]$Version = "1.1.0")
 $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
 $out = Join-Path $root "dist"

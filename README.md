@@ -39,7 +39,7 @@ Butuh .NET 8 SDK, Windows 10/11.
 dotnet build
 dotnet test
 dotnet run --project src/AutoShutdownTimer.App
-.\build-release.ps1 -Version 1.0.0   # dist\: exe tunggal + zip (+ installer bila Inno Setup terpasang)
+.\build-release.ps1 -Version 1.1.0   # dist\: exe tunggal + zip (+ installer bila Inno Setup terpasang)
 ```
 
 Variabel lingkungan untuk uji: `AST_SETTINGS` (path pengaturan), `AST_DRY_RUN` (path log; aksi daya hanya dicatat), `AST_FAKE_IDLE` (path file berisi detik idle).

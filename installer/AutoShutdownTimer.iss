@@ -1,6 +1,6 @@
 ; Inno Setup 6. Dipanggil oleh build-release.ps1.
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "1.1.0"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\dist\app"
