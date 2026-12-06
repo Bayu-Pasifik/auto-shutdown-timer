@@ -65,12 +65,12 @@ Legenda: `[ ]` belum · `[~]` sedang · `[x]` selesai. Estimasi: S (≤2 jam), M
 
 ## Fase 5 — Kualitas
 
-- [ ] T5.1 Uji akurasi: 20 kali timer 1 menit, ukur selisih, target ±2 detik. (S)
+- [x] T5.1 Uji akurasi: 20 kali timer 1 menit, ukur selisih, target ±2 detik. (S)
 - [ ] T5.2 Uji sleep/resume, ganti jam sistem, kunci layar, remote desktop. (M)
 - [ ] T5.3 Uji pembatalan di detik terakhir dan tunda berulang. (S)
-- [ ] T5.4 Profil memori/CPU saat idle di tray (target < 60 MB, ~0% CPU). (S)
+- [x] T5.4 Profil memori/CPU saat idle di tray (target < 60 MB, ~0% CPU). (S)
 - [ ] T5.5 Uji di Windows 10 dan 11, DPI 100/150/200%. (M)
-- [ ] T5.6 Pastikan tidak ada koneksi jaringan keluar. (S)
+- [x] T5.6 Pastikan tidak ada koneksi jaringan keluar. (S)
 
 ## Fase 6 — Rilis
 

@@ -13,6 +13,10 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         DataContext = _vm = vm;
+        IsVisibleChanged += (_, _) =>
+        {
+            if (!IsVisible) Dispatcher.BeginInvoke(Services.MemoryTrim.Run, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        };
     }
 
     /// <summary>True saat aplikasi benar-benar keluar; selain itu tombol tutup hanya menyembunyikan ke tray.</summary>
