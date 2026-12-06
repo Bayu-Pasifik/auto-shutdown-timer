@@ -1,3 +1,4 @@
+using AutoShutdownTimer.Core.Text;
 using System.IO;
 using System.Windows.Threading;
 using AutoShutdownTimer.Core.AutoSave;
@@ -114,7 +115,7 @@ public sealed class AppController : IDisposable
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException)
         {
-            Notice?.Invoke(this, "Gagal mengubah pengaturan mulai bersama Windows.");
+            Notice?.Invoke(this, T.Get("notice.autostart"));
         }
     }
 
@@ -123,7 +124,7 @@ public sealed class AppController : IDisposable
         try { Store.Save(Settings); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Notice?.Invoke(this, "Gagal menyimpan pengaturan.");
+            Notice?.Invoke(this, T.Get("notice.savesettings"));
         }
     }
 
@@ -142,18 +143,18 @@ public sealed class AppController : IDisposable
         WarningSource = TriggerSource.Manual;
         Settings.LastDurationMinutes = (int)Math.Round(duration.TotalMinutes);
         Timer.Start(duration, action);
-        Record(HistoryKind.Start, $"Timer dimulai: {(int)Math.Round(duration.TotalMinutes)} menit, aksi {ActionOption.For(action).Label}.");
+        Record(HistoryKind.Start, T.Get("history.start", (int)Math.Round(duration.TotalMinutes), ActionOption.For(action).Label));
     }
 
     public void Cancel()
     {
-        if (Timer.Cancel()) Record(HistoryKind.Cancel, "Timer dibatalkan.");
+        if (Timer.Cancel()) Record(HistoryKind.Cancel, T.Get("history.cancel"));
     }
 
     public void Postpone(TimeSpan extra)
     {
         WarningSource = TriggerSource.Manual;
-        if (Timer.Postpone(extra)) Record(HistoryKind.Postpone, $"Ditunda {(int)extra.TotalMinutes} menit.");
+        if (Timer.Postpone(extra)) Record(HistoryKind.Postpone, T.Get("history.postpone", (int)extra.TotalMinutes));
     }
 
     /// <summary>Jalankan simpan otomatis sekarang (juga dipakai tombol "Simpan sekarang").</summary>
@@ -162,7 +163,7 @@ public sealed class AppController : IDisposable
         var progress = new Progress<string>(s => SaveStatus?.Invoke(this, s));
         var report = await AutoSave.RunAsync(Settings.AutoSave, progress: progress);
         LastReport = report;
-        if (report.Items.Count > 0) Record(HistoryKind.Saved, "Simpan otomatis: " + report.Summary);
+        if (report.Items.Count > 0) Record(HistoryKind.Saved, T.Get("history.saved", report.Summary));
         if (report.Folder is not null)
         {
             Settings.LastReportPath = System.IO.Path.Combine(report.Folder, "report.txt");
@@ -177,7 +178,7 @@ public sealed class AppController : IDisposable
         var report = await RunAutoSaveAsync();
         if (!AutoSavePolicy.ShouldProceed(report, Settings.AutoSave.OnFailure))
         {
-            Notice?.Invoke(this, $"Tidak dimatikan: {report.FailedCount} dokumen gagal disimpan. Lihat laporan di tray.");
+            Notice?.Invoke(this, T.Get("notice.blocked", report.FailedCount));
             return false;
         }
         return true;
@@ -189,14 +190,14 @@ public sealed class AppController : IDisposable
         WarningSource = source;
         Timer.BeginWarning(action);
         Record(source == TriggerSource.Idle ? HistoryKind.Idle : HistoryKind.Schedule,
-            $"{(source == TriggerSource.Idle ? "Idle" : "Jadwal")} memicu peringatan, aksi {ActionOption.For(action).Label}.");
+            T.Get(source == TriggerSource.Idle ? "history.idle" : "history.schedule", ActionOption.For(action).Label));
     }
 
     private bool MediaSuppresses() => Settings.Idle.PauseWhenMediaPlaying && Media.IsMediaPlaying;
 
     private void TurnMonitorOff()
     {
-        if (Power.Execute(PowerAction.MonitorOff, false)) Record(HistoryKind.Monitor, "Layar dimatikan karena idle.");
+        if (Power.Execute(PowerAction.MonitorOff, false)) Record(HistoryKind.Monitor, T.Get("history.monitor"));
     }
 
     private void OnTick()
@@ -230,17 +231,17 @@ public sealed class AppController : IDisposable
         {
             if (BeforeExecute is not null && !await BeforeExecute(action))
             {
-                Notice?.Invoke(this, "Aksi dibatalkan karena ada pekerjaan yang gagal disimpan.");
-                Record(HistoryKind.Blocked, "Aksi dibatalkan: ada dokumen yang gagal disimpan.");
+                Notice?.Invoke(this, T.Get("notice.blocked2"));
+                Record(HistoryKind.Blocked, T.Get("history.blocked"));
                 return;
             }
-            Record(HistoryKind.Execute, $"Menjalankan {ActionOption.For(action).Label}.");
+            Record(HistoryKind.Execute, T.Get("history.execute", ActionOption.For(action).Label));
             if (!Power.Execute(action, Settings.ForceCloseApps))
-                Notice?.Invoke(this, "Gagal menjalankan aksi daya.");
+                Notice?.Invoke(this, T.Get("notice.powerfail"));
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
-            Notice?.Invoke(this, "Gagal menjalankan aksi daya: " + ex.Message);
+            Notice?.Invoke(this, T.Get("notice.powerfail2", ex.Message));
         }
         finally
         {

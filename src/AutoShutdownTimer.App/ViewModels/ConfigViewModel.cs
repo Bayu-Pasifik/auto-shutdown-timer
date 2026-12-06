@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using AutoShutdownTimer.App.Services;
+using AutoShutdownTimer.Core.Text;
 using AutoShutdownTimer.Core.Timing;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -8,22 +9,36 @@ namespace AutoShutdownTimer.App.ViewModels;
 
 public sealed partial class DayToggle : ObservableObject
 {
-    public DayToggle(DayOfWeek day, string name, bool on) { Day = day; Name = name; _isOn = on; }
+    private readonly string _key;
+    public DayToggle(DayOfWeek day, string key, bool on)
+    {
+        Day = day; _key = key; _isOn = on;
+        LocService.LanguageChanged += (_, _) => OnPropertyChanged(nameof(Name));
+    }
     public DayOfWeek Day { get; }
-    public string Name { get; }
+    public string Name => AutoShutdownTimer.Core.Text.T.Get(_key);
     [ObservableProperty] private bool _isOn;
 }
 
-public sealed record ThemeOption(string Key, string Label)
+public sealed class ThemeOption : LocOption
 {
-    public override string ToString() => Label;
-    public static readonly ThemeOption[] All = [new("dark", "Gelap"), new("light", "Terang"), new("system", "Ikuti sistem")];
+    private ThemeOption(string key, string labelKey) : base(labelKey) => Key = key;
+    public string Key { get; }
+    public static readonly ThemeOption[] All = [new("dark", "theme.dark"), new("light", "theme.light"), new("system", "theme.system")];
 }
 
-public sealed record WarningOption(int Seconds, string Label)
+public sealed class LanguageOption : LocOption
 {
-    public override string ToString() => Label;
-    public static readonly WarningOption[] All = [new(15, "15 detik"), new(30, "30 detik"), new(60, "60 detik"), new(120, "120 detik")];
+    private LanguageOption(string key, string labelKey) : base(labelKey) => Key = key;
+    public string Key { get; }
+    public static readonly LanguageOption[] All = [new("id", "lang.id"), new("en", "lang.en")];
+}
+
+public sealed class WarningOption : LocOption
+{
+    private WarningOption(int seconds) : base("opt.seconds", seconds) => Seconds = seconds;
+    public int Seconds { get; }
+    public static readonly WarningOption[] All = [new(15), new(30), new(60), new(120)];
 }
 
 /// <summary>Jadwal, idle, dan pengaturan umum. Setiap perubahan langsung disimpan.</summary>
@@ -31,8 +46,8 @@ public sealed partial class ConfigViewModel : ObservableObject
 {
     private static readonly (DayOfWeek, string)[] DayNames =
     [
-        (DayOfWeek.Monday, "Sen"), (DayOfWeek.Tuesday, "Sel"), (DayOfWeek.Wednesday, "Rab"),
-        (DayOfWeek.Thursday, "Kam"), (DayOfWeek.Friday, "Jum"), (DayOfWeek.Saturday, "Sab"), (DayOfWeek.Sunday, "Min"),
+        (DayOfWeek.Monday, "day.mon"), (DayOfWeek.Tuesday, "day.tue"), (DayOfWeek.Wednesday, "day.wed"),
+        (DayOfWeek.Thursday, "day.thu"), (DayOfWeek.Friday, "day.fri"), (DayOfWeek.Saturday, "day.sat"), (DayOfWeek.Sunday, "day.sun"),
     ];
 
     private readonly AppController _c;
@@ -44,6 +59,7 @@ public sealed partial class ConfigViewModel : ObservableObject
         _c = controller;
         var s = _c.Settings;
         Days = new ObservableCollection<DayToggle>(DayNames.Select(d => new DayToggle(d.Item1, d.Item2, s.Schedule.Days.Contains(d.Item1))));
+        LocService.LanguageChanged += (_, _) => RefreshNext();
         foreach (var d in Days) d.PropertyChanged += (_, _) => OnDaysChanged();
         _scheduleEnabled = s.Schedule.Enabled;
         _timeText = s.Schedule.Time.ToString("HH:mm", CultureInfo.InvariantCulture);
@@ -55,6 +71,7 @@ public sealed partial class ConfigViewModel : ObservableObject
         _forceClose = s.ForceCloseApps;
         _warning = WarningOption.All.FirstOrDefault(w => w.Seconds == s.WarningSeconds) ?? WarningOption.All[2];
         _theme = ThemeOption.All.FirstOrDefault(t => t.Key == s.Theme) ?? ThemeOption.All[0];
+        _language = LanguageOption.All.FirstOrDefault(l => l.Key == s.Language) ?? LanguageOption.All[0];
         InitAutoSave();
         InitHotkeys();
         InitIdleExtras();
@@ -67,6 +84,7 @@ public sealed partial class ConfigViewModel : ObservableObject
     public ActionOption[] Actions => ActionOption.Full;
     public WarningOption[] WarningOptions => WarningOption.All;
     public ThemeOption[] Themes => ThemeOption.All;
+    public LanguageOption[] Languages => LanguageOption.All;
 
     [ObservableProperty] private bool _scheduleEnabled;
     [ObservableProperty] private ActionOption _scheduleAction;
@@ -79,6 +97,7 @@ public sealed partial class ConfigViewModel : ObservableObject
     [ObservableProperty] private bool _forceClose;
     [ObservableProperty] private WarningOption _warning;
     [ObservableProperty] private ThemeOption _theme;
+    [ObservableProperty] private LanguageOption _language;
 
     public string TimeText
     {
@@ -97,7 +116,7 @@ public sealed partial class ConfigViewModel : ObservableObject
         }
     }
 
-    public string IdleLabel => $"{IdleMinutes} menit";
+    public string IdleLabel => T.Get("idle.label", IdleMinutes);
 
     partial void OnScheduleEnabledChanged(bool value) { _c.Settings.Schedule.Enabled = value; Commit(); RefreshNext(); }
     partial void OnScheduleActionChanged(ActionOption value) { _c.Settings.Schedule.Action = value.Action; Commit(); }
@@ -107,6 +126,12 @@ public sealed partial class ConfigViewModel : ObservableObject
     partial void OnAutostartChanged(bool value) { _c.Settings.Autostart = value; Commit(); }
     partial void OnForceCloseChanged(bool value) { _c.Settings.ForceCloseApps = value; Commit(); }
     partial void OnWarningChanged(WarningOption value) { _c.Settings.WarningSeconds = value.Seconds; Commit(); }
+    partial void OnLanguageChanged(LanguageOption value)
+    {
+        _c.Settings.Language = value.Key;
+        LocService.Apply(value.Key);
+        Commit();
+    }
     partial void OnThemeChanged(ThemeOption value) { _c.Settings.Theme = value.Key; ThemeService.Apply(value.Key); Commit(); }
 
     private void OnDaysChanged()
@@ -125,11 +150,12 @@ public sealed partial class ConfigViewModel : ObservableObject
     public void RefreshNext()
     {
         var s = _c.Settings.Schedule;
-        if (!s.Enabled) { NextText = "Jadwal nonaktif."; return; }
-        if (s.Days.Count == 0) { NextText = "Pilih minimal satu hari."; return; }
+        if (!s.Enabled) { NextText = T.Get("schedule.off"); return; }
+        if (s.Days.Count == 0) { NextText = T.Get("schedule.nodays"); return; }
         var next = ScheduleService.NextOccurrence(s, _c.Clock.LocalNow);
         NextText = next is { } n
-            ? $"Berikutnya: {(n.Date == _c.Clock.LocalNow.Date ? "hari ini" : n.ToString("dddd, d MMM", CultureInfo.GetCultureInfo("id-ID")))} pukul {n:HH:mm}. Peringatan muncul {_c.Settings.WarningSeconds} detik sebelumnya."
+            ? T.Get("schedule.next", n.Date == _c.Clock.LocalNow.Date ? T.Get("schedule.today") : n.ToString("dddd, d MMM", T.Culture),
+                n.ToString("HH:mm"), _c.Settings.WarningSeconds)
             : "";
     }
 }

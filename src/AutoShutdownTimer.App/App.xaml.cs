@@ -1,3 +1,4 @@
+using AutoShutdownTimer.Core.Text;
 using System.Windows;
 using AutoShutdownTimer.App.Services;
 using AutoShutdownTimer.App.ViewModels;
@@ -29,10 +30,11 @@ public partial class App : Application
             string.IsNullOrEmpty(dry) ? null : new DryRunPowerService(dry),
             idleProvider: Environment.GetEnvironmentVariable("AST_FAKE_IDLE") is { Length: > 0 } fake ? new FileIdleProvider(fake) : null);
         ThemeService.Apply(_controller.Settings.Theme);
+        LocService.Apply(_controller.Settings.Language);
 
         _main = new MainWindow(new MainViewModel(_controller));
         _tray = new TrayService(_controller, ShowMain, Quit);
-        _controller.Notice += (_, msg) => Dispatcher.BeginInvoke(() => _tray.Balloon("Auto Shutdown Timer", msg));
+        _controller.Notice += (_, msg) => Dispatcher.BeginInvoke(() => _tray.Balloon(T.Get("app.title"), msg));
         _controller.Timer.StateChanged += (_, _) => OnTimerState();
         _controller.Timer.Ticked += (_, _) => _warning?.Update();
         _controller.SaveStatus += (_, s) => _warning?.SetStatus(s);
@@ -44,7 +46,7 @@ public partial class App : Application
 
         _controller.Start();
         if (_controller.StartupRestore == RestoreOutcome.Stale)
-            _tray.Balloon("Timer sebelumnya dibatalkan", "Waktunya sudah lewat jauh saat aplikasi tidak berjalan, jadi tidak dieksekusi.");
+            _tray.Balloon(T.Get("notify.stale.title"), T.Get("notify.stale.text"));
 
         var tray = e.Args.Contains("--tray");
         if (!tray) ShowMain();
@@ -64,7 +66,7 @@ public partial class App : Application
     {
         if (!Core.Hotkeys.HotkeyParser.TryParse(text, out var hk, out _)) { _hotkeys!.Unregister(id); return; }
         if (!_hotkeys!.Register(id, hk))
-            _tray?.Balloon("Hotkey tidak aktif", $"Hotkey {label} ({hk}) sudah dipakai aplikasi lain. Ganti di Pengaturan.");
+            _tray?.Balloon(T.Get("notify.hotkey.title"), T.Get("notify.hotkey.text", label, hk));
     }
 
     private void OnHotkey(int id)
@@ -74,12 +76,12 @@ public partial class App : Application
         {
             var minutes = Math.Clamp(_controller.Settings.LastDurationMinutes, 1, 24 * 60);
             _controller.StartTimer(TimeSpan.FromMinutes(minutes), _controller.Settings.DefaultAction);
-            _tray?.Balloon("Timer dimulai", $"{minutes} menit, aksi: {Services.ActionOption.For(_controller.Settings.DefaultAction).Label}.");
+            _tray?.Balloon(T.Get("notify.started.title"), T.Get("notify.started.text", minutes, Services.ActionOption.For(_controller.Settings.DefaultAction).Label));
         }
         else if (id == HotkeyService.CancelId && _controller.Timer.State != TimerState.Idle)
         {
             _controller.Cancel();
-            _tray?.Balloon("Timer dibatalkan", "Tidak ada aksi yang akan dijalankan.");
+            _tray?.Balloon(T.Get("notify.cancelled.title"), T.Get("notify.cancelled.text"));
         }
     }
 
@@ -104,7 +106,7 @@ public partial class App : Application
                 _warning = new WarningWindow(_controller);
                 _warning.Closed += (_, _) => _warning = null;
                 _warning.Show();
-                _tray?.Balloon("Peringatan", Services.ActionOption.Phrase(_controller.Timer.Action) + " sebentar lagi.");
+                _tray?.Balloon(T.Get("notify.warning.title"), T.Get("notify.soon", Services.ActionOption.Phrase(_controller.Timer.Action)));
             }
         }
         else if (_warning is not null)

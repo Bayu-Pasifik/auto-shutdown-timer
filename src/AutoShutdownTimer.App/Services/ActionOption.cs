@@ -1,18 +1,21 @@
 using AutoShutdownTimer.Core.Power;
+using AutoShutdownTimer.Core.Text;
 
 namespace AutoShutdownTimer.App.Services;
 
-public sealed record ActionOption(PowerAction Action, string Label)
+public sealed class ActionOption : LocOption
 {
-    public override string ToString() => Label;
+    private ActionOption(PowerAction action, string key) : base(key) => Action = action;
+
+    public PowerAction Action { get; }
 
     public static readonly ActionOption[] All =
     [
-        new(PowerAction.Shutdown, "Shutdown"),
-        new(PowerAction.Restart, "Restart"),
-        new(PowerAction.Sleep, "Sleep"),
-        new(PowerAction.Hibernate, "Hibernate"),
-        new(PowerAction.MonitorOff, "Matikan layar saja"),
+        new(PowerAction.Shutdown, "action.shutdown"),
+        new(PowerAction.Restart, "action.restart"),
+        new(PowerAction.Sleep, "action.sleep"),
+        new(PowerAction.Hibernate, "action.hibernate"),
+        new(PowerAction.MonitorOff, "action.monitoroff"),
     ];
 
     /// <summary>Aksi yang masuk akal untuk jadwal dan idle (tanpa matikan-layar).</summary>
@@ -20,12 +23,12 @@ public sealed record ActionOption(PowerAction Action, string Label)
 
     public static ActionOption For(PowerAction a) => All.First(o => o.Action == a);
 
-    public static string Phrase(PowerAction a) => a switch
+    public static string Phrase(PowerAction a) => T.Get(a switch
     {
-        PowerAction.Shutdown => "Komputer akan mati",
-        PowerAction.Restart => "Komputer akan restart",
-        PowerAction.Sleep => "Komputer akan tidur",
-        PowerAction.Hibernate => "Komputer akan hibernasi",
-        _ => "Layar akan dimatikan",
-    };
+        PowerAction.Shutdown => "phrase.shutdown",
+        PowerAction.Restart => "phrase.restart",
+        PowerAction.Sleep => "phrase.sleep",
+        PowerAction.Hibernate => "phrase.hibernate",
+        _ => "phrase.monitoroff",
+    });
 }

@@ -1,3 +1,4 @@
+using AutoShutdownTimer.Core.Text;
 using System.Media;
 using System.Windows;
 using AutoShutdownTimer.App.Services;
@@ -17,8 +18,8 @@ public partial class WarningWindow : Window
         InitializeComponent();
         _c = controller;
         Info.Text = _c.Settings.AutoSave.Enabled
-            ? "Pekerjaan yang belum tersimpan akan disimpan otomatis lebih dulu."
-            : "Simpan pekerjaan Anda sekarang.";
+            ? T.Get("warn.info.save")
+            : T.Get("warn.info.nosave");
         Loaded += (_, _) => { CancelButton.Focus(); SystemSounds.Exclamation.Play(); };
         Update();
     }
@@ -42,9 +43,9 @@ public partial class WarningWindow : Window
     public void ShowSaving()
     {
         _saving = true;
-        Heading.Text = "Menyimpan pekerjaan…";
+        Heading.Text = T.Get("save.heading");
         Count.Visibility = Visibility.Collapsed;
-        Info.Text = "Mohon tunggu.";
+        Info.Text = T.Get("save.wait");
         CancelButton.IsEnabled = false;
         PostponeButton.IsEnabled = false;
     }

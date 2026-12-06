@@ -1,3 +1,4 @@
+using AutoShutdownTimer.Core.Text;
 using System.Collections.ObjectModel;
 using AutoShutdownTimer.App.Services;
 using AutoShutdownTimer.Core.Timing;
@@ -24,6 +25,7 @@ public sealed partial class MainViewModel : ObservableObject
         Config = new ConfigViewModel(controller);
         Presets = new ObservableCollection<PresetItem>(_c.Settings.PresetsMinutes.Select(m => new PresetItem(m)));
         _selectedAction = ActionOption.For(_c.Settings.DefaultAction);
+        LocService.LanguageChanged += (_, _) => Refresh();
         SelectPreset(_c.Settings.PresetsMinutes.Contains(60) ? 60 : _c.Settings.PresetsMinutes[0]);
         _c.Timer.Ticked += (_, _) => Refresh();
         _c.Timer.StateChanged += (_, _) => Refresh();
@@ -43,7 +45,7 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool _isIdleState = true;
     [ObservableProperty] private bool _isWarning;
     [ObservableProperty] private string _validationMessage = "";
-    [ObservableProperty] private string _pauseText = "Jeda";
+    [ObservableProperty] private string _pauseText = T.Get("btn.pause");
     [ObservableProperty] private bool _isSettingsOpen;
 
     public TimeSpan ChosenDuration => TimeSpan.FromMinutes((double)Hours * 60 + Minutes);
@@ -69,10 +71,10 @@ public sealed partial class MainViewModel : ObservableObject
 
     private string? Validate()
     {
-        if (Hours < 0 || Minutes < 0 || Minutes > 59) return "Menit harus 0–59.";
+        if (Hours < 0 || Minutes < 0 || Minutes > 59) return T.Get("valid.minutes");
         var d = ChosenDuration;
-        if (d < CountdownTimer.MinDuration) return "Durasi minimal 1 menit.";
-        if (d > CountdownTimer.MaxDuration) return "Durasi maksimal 24 jam.";
+        if (d < CountdownTimer.MinDuration) return T.Get("valid.min");
+        if (d > CountdownTimer.MaxDuration) return T.Get("valid.max");
         return null;
     }
 
@@ -114,17 +116,17 @@ public sealed partial class MainViewModel : ObservableObject
 
         var shown = IsIdleState ? ChosenDuration : t.Remaining;
         DisplayTime = Format(shown);
-        PauseText = t.State == TimerState.Paused ? "Lanjut" : "Jeda";
+        PauseText = t.State == TimerState.Paused ? T.Get("btn.resume") : T.Get("btn.pause");
         Progress = !IsIdleState && t.Total > TimeSpan.Zero
             ? Math.Clamp(100 - t.Remaining.TotalSeconds / t.Total.TotalSeconds * 100, 0, 100) : 0;
 
         SubText = t.State switch
         {
-            TimerState.Idle => "Belum dimulai",
-            TimerState.Running => $"{ActionOption.For(t.Action).Label} pukul {DateTime.Now.Add(t.Remaining):HH:mm}",
-            TimerState.Paused => "Dijeda",
-            TimerState.Warning => ActionOption.Phrase(t.Action) + " sebentar lagi",
-            _ => "Menjalankan…",
+            TimerState.Idle => T.Get("state.idle"),
+            TimerState.Running => T.Get("state.running", ActionOption.For(t.Action).Label, DateTime.Now.Add(t.Remaining).ToString("HH:mm")),
+            TimerState.Paused => T.Get("state.paused"),
+            TimerState.Warning => T.Get("state.warning", ActionOption.Phrase(t.Action)),
+            _ => T.Get("state.executing"),
         };
 
         StartCommand.NotifyCanExecuteChanged();

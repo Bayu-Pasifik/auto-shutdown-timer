@@ -1,3 +1,4 @@
+using AutoShutdownTimer.App.Services;
 using System.Diagnostics;
 using System.IO;
 using AutoShutdownTimer.Core.Settings;
@@ -6,13 +7,14 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace AutoShutdownTimer.App.ViewModels;
 
-public sealed record FailureOption(SaveFailurePolicy Policy, string Label)
+public sealed class FailureOption : LocOption
 {
-    public override string ToString() => Label;
+    private FailureOption(SaveFailurePolicy policy, string key) : base(key) => Policy = policy;
+    public SaveFailurePolicy Policy { get; }
     public static readonly FailureOption[] All =
     [
-        new(SaveFailurePolicy.CancelShutdown, "Batalkan shutdown"),
-        new(SaveFailurePolicy.Continue, "Tetap lanjut"),
+        new(SaveFailurePolicy.CancelShutdown, "save.fail.cancel"),
+        new(SaveFailurePolicy.Continue, "save.fail.continue"),
     ];
 }
 
@@ -67,7 +69,7 @@ public sealed partial class ConfigViewModel
     [RelayCommand]
     private void PickFolder()
     {
-        var dlg = new Microsoft.Win32.OpenFolderDialog { Title = "Folder untuk file baru", InitialDirectory = Directory.Exists(SaveFolder) ? SaveFolder : null };
+        var dlg = new Microsoft.Win32.OpenFolderDialog { Title = AutoShutdownTimer.Core.Text.T.Get("save.folder.dialog"), InitialDirectory = Directory.Exists(SaveFolder) ? SaveFolder : null };
         if (dlg.ShowDialog() == true) SaveFolder = dlg.FolderName;
     }
 
@@ -76,7 +78,7 @@ public sealed partial class ConfigViewModel
     {
         if (IsSaving) return;
         IsSaving = true;
-        SaveStatus = "Menyimpan…";
+        SaveStatus = AutoShutdownTimer.Core.Text.T.Get("save.saving");
         try
         {
             var r = await _c.RunAutoSaveAsync();
@@ -90,6 +92,6 @@ public sealed partial class ConfigViewModel
     {
         var dir = _c.LastReport?.Folder is { } f && Directory.Exists(f) ? f : SaveFolder;
         if (Directory.Exists(dir)) Process.Start(new ProcessStartInfo("explorer.exe", $"\"{dir}\"") { UseShellExecute = true });
-        else SaveStatus = "Folder AutoSave belum ada (belum ada dokumen baru yang disimpan).";
+        else SaveStatus = AutoShutdownTimer.Core.Text.T.Get("save.nofolder");
     }
 }

@@ -158,6 +158,11 @@
     </Style>
     <Style TargetType="ComboBox">
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="ItemTemplate">
+            <Setter.Value>
+                <DataTemplate><TextBlock Text="{Binding Label}"/></DataTemplate>
+            </Setter.Value>
+        </Setter>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="Template">
             <Setter.Value>

@@ -57,11 +57,11 @@ Legenda: `[ ]` belum · `[~]` sedang · `[x]` selesai. Estimasi: S (≤2 jam), M
 
 ## Fase 4 — Fitur Tambahan (v1.1)
 
-- [ ] T4.1 Hotkey global (`RegisterHotKey`), dapat dikonfigurasi, deteksi konflik. (M)
+- [x] T4.1 Hotkey global (`RegisterHotKey`), dapat dikonfigurasi, deteksi konflik. (M)
 - [x] T4.2 Deteksi media diputar (audio session via NAudio/CoreAudio) untuk menunda idle (F10). (M)
 - [x] T4.3 Matikan layar saat idle terpisah dari shutdown (F11). (M)
 - [x] T4.4 Riwayat aksi (log JSON ringan + tampilan daftar) (F12). (S)
-- [ ] T4.5 Lokalisasi Indonesia/Inggris lewat resource `.resx`. (M)
+- [x] T4.5 Lokalisasi Indonesia/Inggris (tabel string di Core, kamus resource untuk XAML, ganti bahasa langsung). (M)
 
 ## Fase 5 — Kualitas
 

@@ -1,3 +1,4 @@
+using AutoShutdownTimer.Core.Text;
 using AutoShutdownTimer.Core.Hotkeys;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -32,9 +33,9 @@ public sealed partial class ConfigViewModel
     private void ApplyHotkeys()
     {
         if (_loading) return;
-        if (!HotkeyParser.TryParse(_startHotkey, out var start, out var e1)) { HotkeyError = "Mulai: " + e1; return; }
-        if (!HotkeyParser.TryParse(_cancelHotkey, out var cancel, out var e2)) { HotkeyError = "Batal: " + e2; return; }
-        if (start == cancel) { HotkeyError = "Kedua hotkey tidak boleh sama."; return; }
+        if (!HotkeyParser.TryParse(_startHotkey, out var start, out var e1)) { HotkeyError = T.Get("hotkey.start.prefix", e1); return; }
+        if (!HotkeyParser.TryParse(_cancelHotkey, out var cancel, out var e2)) { HotkeyError = T.Get("hotkey.cancel.prefix", e2); return; }
+        if (start == cancel) { HotkeyError = T.Get("hotkey.same"); return; }
         HotkeyError = "";
         _c.Settings.Hotkeys.Start = start.ToString();
         _c.Settings.Hotkeys.Cancel = cancel.ToString();

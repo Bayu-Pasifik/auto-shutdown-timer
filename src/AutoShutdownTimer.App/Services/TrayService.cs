@@ -1,3 +1,4 @@
+using AutoShutdownTimer.Core.Text;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Runtime.InteropServices;
@@ -16,8 +17,8 @@ public sealed class TrayService : IDisposable
     private readonly AppController _c;
     private readonly TaskbarIcon _icon;
     private readonly Dictionary<string, Icon> _icons = [];
-    private readonly MenuItem _cancelItem = new() { Header = "Batalkan timer" };
-    private readonly MenuItem _reportItem = new() { Header = "Laporan simpan terakhir" };
+    private readonly MenuItem _cancelItem = new();
+    private readonly MenuItem _reportItem = new();
     private readonly List<MenuItem> _startItems = [];
     private string _lastTip = "";
     private TimerState _lastState = (TimerState)(-1);
@@ -31,7 +32,7 @@ public sealed class TrayService : IDisposable
         var menu = new ContextMenu();
         foreach (var m in QuickMinutes)
         {
-            var item = new MenuItem { Header = $"Mulai {m} menit", Tag = m };
+            var item = new MenuItem { Tag = m };
             item.Click += (_, _) => _c.StartTimer(TimeSpan.FromMinutes(m), _c.Settings.DefaultAction);
             _startItems.Add(item);
             menu.Items.Add(item);
@@ -40,14 +41,25 @@ public sealed class TrayService : IDisposable
         _cancelItem.Click += (_, _) => _c.Cancel();
         _reportItem.Click += (_, _) => OpenReport();
         menu.Items.Add(_cancelItem);
-        var open = new MenuItem { Header = "Buka" };
+        var open = new MenuItem();
         open.Click += (_, _) => showMain();
         menu.Items.Add(open);
         menu.Items.Add(_reportItem);
         menu.Items.Add(new Separator());
-        var exit = new MenuItem { Header = "Keluar" };
+        var exit = new MenuItem();
         exit.Click += (_, _) => quit();
         menu.Items.Add(exit);
+        void Texts()
+        {
+            foreach (var si in _startItems) si.Header = T.Get("tray.start", (int)si.Tag);
+            _cancelItem.Header = T.Get("tray.cancel");
+            open.Header = T.Get("tray.open");
+            _reportItem.Header = T.Get("tray.report");
+            exit.Header = T.Get("tray.exit");
+            _lastTip = "";
+            Refresh();
+        }
+        LocService.LanguageChanged += (_, _) => Texts();
         menu.Opened += (_, _) => RefreshMenu();
         _icon.ContextMenu = menu;
 
@@ -79,9 +91,9 @@ public sealed class TrayService : IDisposable
         var t = _c.Timer;
         string tip = t.State switch
         {
-            TimerState.Idle => "Tidak ada timer",
-            TimerState.Paused => $"Dijeda — sisa {Fmt(t.Remaining)}",
-            _ => $"{ActionOption.For(t.Action).Label} dalam {Fmt(t.Remaining)}",
+            TimerState.Idle => T.Get("tray.none"),
+            TimerState.Paused => T.Get("tray.paused", Fmt(t.Remaining)),
+            _ => T.Get("tray.running", ActionOption.For(t.Action).Label, Fmt(t.Remaining)),
         };
         // Di atas 1 jam, tooltip cukup diperbarui per menit.
         if (tip != _lastTip && (t.Remaining < TimeSpan.FromHours(1) || t.State != _lastState || DateTime.Now.Second == 0 || _lastTip == ""))
